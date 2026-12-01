@@ -16,6 +16,7 @@
  * Text Domain:       kb-data-connector-for-woocommerce
  * Domain Path:       /languages
  * Requires Plugins:  woocommerce
+ * Update URI:        https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce
  */
 
 declare(strict_types=1);

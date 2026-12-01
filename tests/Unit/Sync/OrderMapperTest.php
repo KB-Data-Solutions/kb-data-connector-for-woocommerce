@@ -12,6 +12,7 @@ use WC_DateTime;
 use WC_Order;
 use WC_Order_Item_Fee;
 use WC_Order_Item_Product;
+use WC_Order_Item_Tax;
 use WC_Order_Item_Shipping;
 use WC_Order_Refund;
 use WC_Tax;
@@ -324,6 +325,44 @@ final class OrderMapperTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $overrides */
+    public function test_uses_the_vat_rate_stored_with_the_order_not_the_current_tax_table(): void
+    {
+        WC_Tax::$ratePercentages = [1 => '9.0000%'];
+
+        $item = Mockery::mock(WC_Order_Item_Product::class);
+        $item->shouldReceive('get_id')->andReturn(501);
+        $item->shouldReceive('get_name')->andReturn('Widget');
+        $item->shouldReceive('get_total')->andReturn('10.00');
+        $item->shouldReceive('get_total_tax')->andReturn('2.10');
+        $item->shouldReceive('get_quantity')->andReturn(1);
+        $item->shouldReceive('get_product')->andReturn(false);
+        $item->shouldReceive('get_taxes')->andReturn(['total' => [1 => '2.10']]);
+
+        $order = $this->makeOrder(['total' => '12.10', 'total_tax' => '2.10', 'items' => [$item, new WC_Order_Item_Tax(1, 21.0)]]);
+
+        $invoice = (new OrderMapper())->toInvoiceRequest($order, null);
+
+        self::assertSame('21.00', $invoice->lines[0]->vatRate);
+    }
+
+    public function test_falls_back_to_the_tax_table_when_the_order_stored_no_rate(): void
+    {
+        WC_Tax::$ratePercentages = [1 => '21.0000%'];
+
+        $item = Mockery::mock(WC_Order_Item_Product::class);
+        $item->shouldReceive('get_id')->andReturn(501);
+        $item->shouldReceive('get_name')->andReturn('Widget');
+        $item->shouldReceive('get_total')->andReturn('10.00');
+        $item->shouldReceive('get_total_tax')->andReturn('2.10');
+        $item->shouldReceive('get_quantity')->andReturn(1);
+        $item->shouldReceive('get_product')->andReturn(false);
+        $item->shouldReceive('get_taxes')->andReturn(['total' => [1 => '2.10']]);
+
+        $order = $this->makeOrder(['total' => '12.10', 'total_tax' => '2.10', 'items' => [$item, new WC_Order_Item_Tax(1, null)]]);
+
+        self::assertSame('21.00', (new OrderMapper())->toInvoiceRequest($order, null)->lines[0]->vatRate);
+    }
+
     private function makeOrder(array $overrides): WC_Order
     {
         $defaults = [

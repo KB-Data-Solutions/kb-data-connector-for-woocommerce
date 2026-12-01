@@ -53,7 +53,10 @@ final class ImportJobServiceTest extends TestCase
         });
         Functions\when('wp_timezone')->justReturn(new DateTimeZone('Europe/Amsterdam'));
         Functions\when('as_has_scheduled_action')->justReturn(false);
-        Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = []): int {
+        Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = [], string $group = '', bool $unique = false): int {
+            if ($unique && array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === $hook) !== []) {
+                return 0;
+            }
             $this->scheduled[] = ['hook' => $hook, 'args' => $args];
 
             return 1;
@@ -119,6 +122,19 @@ final class ImportJobServiceTest extends TestCase
         self::assertSame('50', json_decode((string) $request->body, true, 512, JSON_THROW_ON_ERROR)['cursor']);
         self::assertSame(50, ImportJobService::currentState()['offset'] ?? null);
         self::assertContains(['hook' => ImportJobService::BATCH_HOOK, 'args' => ['9', 0]], $this->scheduled);
+    }
+
+    public function test_the_next_batch_is_scheduled_while_the_current_batch_is_still_running(): void
+    {
+        $this->startState('9');
+        $this->scheduled[] = ['hook' => ImportJobService::BATCH_HOOK, 'args' => ['9', 0]];
+        $orders = array_map(fn (int $id): WC_Order => $this->syncedOrder($id), range(1, ImportJobService::BATCH_SIZE));
+        $this->expectOrders($orders);
+        $this->transport->queueResponse($this->json('{"data":'.sprintf(self::JOB, '9', 'processing', '"50"', 50).'}'));
+
+        $this->service()->runBatch('9');
+
+        self::assertCount(2, array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === ImportJobService::BATCH_HOOK));
     }
 
     public function test_refunds_are_skipped_entirely_when_refund_booking_is_off(): void

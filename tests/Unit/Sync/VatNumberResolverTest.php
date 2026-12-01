@@ -32,6 +32,12 @@ final class VatNumberResolverTest extends TestCase
         return array_combine(VatNumberResolver::COMMON_META_KEYS, array_map(static fn (string $key): array => [$key], VatNumberResolver::COMMON_META_KEYS));
     }
 
+    public function test_recognizes_the_vat_number_field_without_an_underscore(): void
+    {
+        self::assertContains('vat_number', VatNumberResolver::COMMON_META_KEYS);
+        self::assertSame('NL123456789B01', (new VatNumberResolver())->resolve($this->order(['vat_number' => 'nl 123456789 b01'])));
+    }
+
     public function test_normalizes_equal_values_from_multiple_sources_without_a_conflict(): void
     {
         self::assertSame('DE123456789', (new VatNumberResolver())->resolve($this->order([

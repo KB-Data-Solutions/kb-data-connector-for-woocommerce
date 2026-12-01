@@ -62,7 +62,7 @@ final class PaymentSyncService
     public static function schedule(int $orderId): void
     {
         if (function_exists('as_schedule_single_action') && function_exists('as_has_scheduled_action') && !as_has_scheduled_action(self::HOOK, [$orderId, 0], self::GROUP)) {
-            as_schedule_single_action(time() + 1, self::HOOK, [$orderId, 0], self::GROUP, true);
+            as_schedule_single_action(time() + 1, self::HOOK, [$orderId, 0], self::GROUP);
         }
     }
 
@@ -78,7 +78,7 @@ final class PaymentSyncService
         } catch (Throwable $exception) {
             ConnectorLog::warning('Payment confirmation not sent', $exception, ['order_id' => $orderId, 'attempt' => $attempt]);
             if ($attempt < 5 && function_exists('as_schedule_single_action')) {
-                as_schedule_single_action(time() + min(3600, 60 * (2 ** $attempt)), self::HOOK, [$orderId, $attempt + 1], self::GROUP, true);
+                as_schedule_single_action(time() + min(3600, 60 * (2 ** $attempt)), self::HOOK, [$orderId, $attempt + 1], self::GROUP);
             } else {
                 $order->add_order_note(__('Minox Connector: the payment confirmation could not be sent yet. Check the connector; the invoice was not booked again.', 'kb-data-connector-for-woocommerce'));
             }

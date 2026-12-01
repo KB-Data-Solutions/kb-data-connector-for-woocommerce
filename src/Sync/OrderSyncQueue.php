@@ -469,6 +469,6 @@ final class OrderSyncQueue
             return;
         }
 
-        as_schedule_single_action(time() + $delay, $hook, $args, self::GROUP, true);
+        as_schedule_single_action(time() + $delay, $hook, $args, self::GROUP);
     }
 }
