@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.13.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.12.1...v0.13.0) (2026-12-01)
+
+
+### Features
+
+* update the connector from its GitHub releases, automatically by default ([1186dc8](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/1186dc8704c70ff7b1d9b5fc4507388af2b82e0a))
+
+
+### Bug Fixes
+
+* keep scheduling import batches, orders and payments while another one is queued or running ([5d544be](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/5d544beddb7da8e8e554d511705fb0365b330118))
+* recognise the vat_number order field automatically ([88f45bf](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/88f45bf20d3c97314576513a37fc61431a4d1eb9))
+* use the VAT rate stored with the order instead of the current tax table ([7fdd7c6](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/7fdd7c63ca8e7f6864dac1d361d6641ebfca1b1b))
+
 ## [0.12.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.12.0...v0.12.1) (2026-11-28)
 
 
