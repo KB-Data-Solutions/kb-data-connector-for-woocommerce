@@ -12,6 +12,7 @@ final class VatNumberResolver
 {
     public const array COMMON_META_KEYS = [
         '_vat_number',
+        'vat_number',
         '_billing_vat_number',
         'billing_vat_number',
         '_billing_eu_vat_number',
