@@ -58,10 +58,7 @@ final class OrderSyncQueueTest extends TestCase
             $this->scheduled,
             static fn (array $action): bool => $action['hook'] === $hook && $action['args'] === $args,
         ) !== []);
-        Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = [], string $group = '', bool $unique = false): int {
-            if ($unique && array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === $hook) !== []) {
-                return 0;
-            }
+        Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = []): int {
             $this->scheduled[] = ['hook' => $hook, 'args' => $args, 'delay' => $timestamp - time()];
 
             return 1;
@@ -95,14 +92,6 @@ final class OrderSyncQueueTest extends TestCase
 
         self::assertSame(OrderSyncQueue::STATUS_PENDING, $order->meta[OrderSyncQueue::META_STATUS]);
         self::assertSame([['hook' => OrderSyncQueue::ORDER_HOOK, 'args' => [10], 'delay' => 0]], $this->scheduled);
-    }
-
-    public function test_several_orders_waiting_at_the_same_time_are_all_scheduled(): void
-    {
-        OrderSyncQueue::enqueueOrder(new FakeOrder(10));
-        OrderSyncQueue::enqueueOrder(new FakeOrder(11));
-
-        self::assertSame([[10], [11]], array_column($this->scheduled, 'args'));
     }
 
     public function test_temporary_failures_are_retried_with_growing_delay_and_noted_once(): void

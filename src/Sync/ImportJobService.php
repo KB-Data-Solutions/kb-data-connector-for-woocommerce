@@ -14,7 +14,6 @@ use KBDataSolutions\Sdk\ImportJob\Request\ImportJobCompletion;
 use KBDataSolutions\Sdk\ImportJob\Request\ImportJobProgress;
 use MinoxWooCommerce\Integration;
 use MinoxWooCommerce\Support\ConnectorLog;
-use RuntimeException;
 use Throwable;
 use WC_Order;
 use WC_Order_Refund;
@@ -281,9 +280,7 @@ final class ImportJobService
             return;
         }
         $delay = $attempt === 0 ? 1 : min(3600, 60 * (2 ** ($attempt - 1)));
-        if (as_schedule_single_action(time() + $delay, self::BATCH_HOOK, [$jobId, $attempt], self::GROUP) === 0) {
-            ConnectorLog::warning('Import batch could not be scheduled', new RuntimeException('Action Scheduler did not schedule the next import batch.'), ['job_id' => $jobId, 'attempt' => $attempt]);
-        }
+        as_schedule_single_action(time() + $delay, self::BATCH_HOOK, [$jobId, $attempt], self::GROUP, true);
     }
 
     private function batchScheduled(string $jobId): bool

@@ -139,7 +139,7 @@ final class PaymentMethodSyncService
         if (function_exists('as_schedule_single_action') && function_exists('as_has_scheduled_action')
             && !as_has_scheduled_action(self::HOOK, [$attempt], self::GROUP)) {
             $delay = $attempt === 0 ? 1 : min(3600, 60 * (2 ** ($attempt - 1)));
-            as_schedule_single_action(time() + $delay, self::HOOK, [$attempt], self::GROUP);
+            as_schedule_single_action(time() + $delay, self::HOOK, [$attempt], self::GROUP, true);
         }
     }
 }
