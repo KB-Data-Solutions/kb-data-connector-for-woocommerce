@@ -256,6 +256,25 @@ if (!class_exists('WC_Product', false)) {
     }
 }
 
+if (!class_exists('WC_Order_Item_Tax', false)) {
+    class WC_Order_Item_Tax
+    {
+        public function __construct(private readonly int $rateId = 0, private readonly ?float $ratePercent = null)
+        {
+        }
+
+        public function get_rate_id(): int
+        {
+            return $this->rateId;
+        }
+
+        public function get_rate_percent(): ?float
+        {
+            return $this->ratePercent;
+        }
+    }
+}
+
 if (!class_exists('WC_Tax', false)) {
     class WC_Tax
     {

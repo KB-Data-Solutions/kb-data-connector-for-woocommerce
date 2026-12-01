@@ -16,6 +16,7 @@ use WC_Order;
 use WC_Order_Item_Fee;
 use WC_Order_Item_Product;
 use WC_Order_Item_Shipping;
+use WC_Order_Item_Tax;
 use WC_Order_Refund;
 use WC_Tax;
 
@@ -90,13 +91,15 @@ final class OrderMapper
     /** @return list<InvoiceLine> */
     private function invoiceLines(WC_Order $order): array
     {
-        return $this->linesFor($order->get_items(self::ITEM_TYPES));
+        return $this->linesFor($order->get_items(self::ITEM_TYPES), $this->ratePercents($order));
     }
 
     /** @return list<InvoiceLine> */
     private function refundLines(WC_Order_Refund $refund): array
     {
-        $lines = $this->linesFor($refund->get_items(self::ITEM_TYPES));
+        $parent = function_exists('wc_get_order') && $refund->get_parent_id() > 0 ? wc_get_order($refund->get_parent_id()) : false;
+        $rates = $this->ratePercents($refund) + ($parent instanceof WC_Order ? $this->ratePercents($parent) : []);
+        $lines = $this->linesFor($refund->get_items(self::ITEM_TYPES), $rates);
 
         if ($lines !== []) {
             return $lines;
@@ -121,11 +124,32 @@ final class OrderMapper
         ];
     }
 
+    /** @return array<int, string> */
+    private function ratePercents(WC_Order|WC_Order_Refund $order): array
+    {
+        $rates = [];
+
+        foreach ($order->get_items('tax') as $tax) {
+            if (!$tax instanceof WC_Order_Item_Tax) {
+                continue;
+            }
+            /** @var float|string|null $percent */
+            $percent = $tax->get_rate_percent();
+            if ($percent === null || $percent === '') {
+                continue;
+            }
+            $rates[(int) $tax->get_rate_id()] = number_format((float) $percent, 2, '.', '');
+        }
+
+        return $rates;
+    }
+
     /**
      * @param iterable<mixed> $items
+     * @param array<int, string> $rates
      * @return list<InvoiceLine>
      */
-    private function linesFor(iterable $items): array
+    private function linesFor(iterable $items, array $rates): array
     {
         $lines = [];
 
@@ -134,20 +158,23 @@ final class OrderMapper
                 $product = $item->get_product();
                 $quantity = max(1, abs((int) $item->get_quantity()));
                 $sku = $product !== false ? ($product->get_sku() ?: null) : null;
-                array_push($lines, ...$this->linesPerRate($item, $item->get_name(), $sku, $quantity));
+                array_push($lines, ...$this->linesPerRate($item, $item->get_name(), $sku, $quantity, $rates));
             } elseif ($item instanceof WC_Order_Item_Shipping || $item instanceof WC_Order_Item_Fee) {
                 if (round((float) $item->get_total(), 2) === 0.0 && round((float) $item->get_total_tax(), 2) === 0.0) {
                     continue;
                 }
-                array_push($lines, ...$this->linesPerRate($item, $item->get_name(), null, 1));
+                array_push($lines, ...$this->linesPerRate($item, $item->get_name(), null, 1, $rates));
             }
         }
 
         return $lines;
     }
 
-    /** @return list<InvoiceLine> */
-    private function linesPerRate(WC_Order_Item_Product|WC_Order_Item_Shipping|WC_Order_Item_Fee $item, string $description, ?string $sku, int $quantity): array
+    /**
+     * @param array<int, string> $rates
+     * @return list<InvoiceLine>
+     */
+    private function linesPerRate(WC_Order_Item_Product|WC_Order_Item_Shipping|WC_Order_Item_Fee $item, string $description, ?string $sku, int $quantity, array $rates): array
     {
         $net = round((float) $item->get_total(), 2);
         $vat = round((float) $item->get_total_tax(), 2);
@@ -159,14 +186,14 @@ final class OrderMapper
         if (count($taxes) <= 1) {
             $rateId = array_key_first($taxes) ?? array_key_first($item->get_taxes()['total'] ?? []);
 
-            return [$this->line((string) $item->get_id(), $description, $sku, $quantity, $net, $vat, $rateId !== null ? $this->ratePercent((int) $rateId) : '0')];
+            return [$this->line((string) $item->get_id(), $description, $sku, $quantity, $net, $vat, $rateId !== null ? $this->ratePercent((int) $rateId, $rates) : '0')];
         }
 
         $lines = [];
         $allocated = 0.0;
 
         foreach ($taxes as $rateId => $rateVat) {
-            $percent = $this->ratePercent((int) $rateId);
+            $percent = $this->ratePercent((int) $rateId, $rates);
             $rateNet = (float) $percent > 0 ? round($rateVat * 100 / (float) $percent, 2) : 0.0;
             $allocated += $rateNet;
             $lines[] = $this->line($item->get_id().'-'.$rateId, $description, $sku, 1, $rateNet, $rateVat, $percent);
@@ -196,9 +223,10 @@ final class OrderMapper
         );
     }
 
-    private function ratePercent(int $rateId): string
+    /** @param array<int, string> $rates */
+    private function ratePercent(int $rateId, array $rates): string
     {
-        return number_format((float) rtrim(WC_Tax::get_rate_percent($rateId), '%'), 2, '.', '');
+        return $rates[$rateId] ?? number_format((float) rtrim(WC_Tax::get_rate_percent($rateId), '%'), 2, '.', '');
     }
 
     private function amount(float $value): DecimalAmount
