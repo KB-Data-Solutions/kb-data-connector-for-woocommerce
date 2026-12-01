@@ -135,6 +135,7 @@ final class WizardPage
                 ? 'yes'
                 : 'no',
             'sync_refunds' => self::postedSyncRefunds(),
+            'auto_update' => self::postedAutoUpdate(),
             'vat_number_meta_key' => self::postedVatNumberMetaKey(),
         ]));
 
@@ -261,6 +262,7 @@ final class WizardPage
         echo '</div>';
 
         self::renderSyncRefundsField($integration);
+        self::renderAutoUpdateField($integration);
 
         echo TaxRoundingNotice::render();
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
@@ -597,6 +599,16 @@ final class WizardPage
         echo '</div>';
     }
 
+    private static function renderAutoUpdateField(Integration $integration): void
+    {
+        echo '<div class="minox-wc-field"><label>'.esc_html__('Updates', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<input type="hidden" name="auto_update" value="no">';
+        echo '<p><label><input type="checkbox" name="auto_update" value="yes" '
+            .checked($integration->autoUpdate(), true, false).'> '
+            .esc_html__('Install new versions of the connector automatically', 'kb-data-connector-for-woocommerce').'</label></p>';
+        echo '</div>';
+    }
+
     private static function postedCredential(string $field): string
     {
         $value = $_POST[$field] ?? '';
@@ -607,6 +619,11 @@ final class WizardPage
     private static function postedSyncRefunds(): string
     {
         return ($_POST['sync_refunds'] ?? 'yes') === 'no' ? 'no' : 'yes';
+    }
+
+    private static function postedAutoUpdate(): string
+    {
+        return ($_POST['auto_update'] ?? 'yes') === 'no' ? 'no' : 'yes';
     }
 
     private static function postedVatNumberMetaKey(): string

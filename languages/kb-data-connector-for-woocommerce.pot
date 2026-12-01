@@ -583,3 +583,11 @@ msgstr ""
 #: src/Setup/WizardPage.php
 msgid "The saved Client ID and Client Secret can no longer be read, usually because the security keys in wp-config.php were changed. Nothing is sent to Minox until you enter them again."
 msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Updates"
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Install new versions of the connector automatically"
+msgstr ""

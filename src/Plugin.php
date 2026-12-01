@@ -11,6 +11,7 @@ use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
 use MinoxWooCommerce\Sync\PaymentSyncService;
+use MinoxWooCommerce\Update\GitHubUpdater;
 
 final class Plugin
 {
@@ -31,6 +32,7 @@ final class Plugin
         PaymentMethodSyncService::register();
         PaymentSyncService::register();
         ImportJobService::register();
+        GitHubUpdater::register();
 
         add_action('admin_init', [self::class, 'maybeRedirectToWizard']);
     }

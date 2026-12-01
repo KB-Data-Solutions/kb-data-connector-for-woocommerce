@@ -358,3 +358,9 @@ foreach (['WC_Order_Item_Shipping', 'WC_Order_Item_Fee'] as $chargeClass) {
         }');
     }
 }
+
+if (!class_exists('WP_Upgrader', false)) {
+    class WP_Upgrader
+    {
+    }
+}
