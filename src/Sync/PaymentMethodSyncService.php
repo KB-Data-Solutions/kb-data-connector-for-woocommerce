@@ -91,6 +91,13 @@ final class PaymentMethodSyncService
         return is_string($error) && $error !== '' ? $error : null;
     }
 
+    public static function hasSynced(): bool
+    {
+        $fingerprint = get_option(self::FINGERPRINT);
+
+        return is_string($fingerprint) && $fingerprint !== '';
+    }
+
     /** @param list<PaymentMethod> $methods */
     public function sync(IntegrationSettings $integration, array $methods): void
     {

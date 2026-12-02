@@ -21,6 +21,7 @@ Deze plugin koppelt je WooCommerce-webshop aan Minox via de KB Data Solutions Co
 * **Klant- en factuursynchronisatie** — zodra een order de door jou ingestelde status bereikt (bijvoorbeeld "In behandeling"), wordt de klant en de factuur automatisch naar Minox gestuurd.
 * **Terugbetalingen** — een WooCommerce-terugbetaling op een al gesynchroniseerde order wordt automatisch als creditfactuur naar Minox gestuurd.
 * **Opstart-wizard** — stap voor stap je koppeling instellen: inloggegevens invoeren en het juiste ordermoment kiezen.
+* **Duidelijk statusoverzicht** — verbinding met KB Data, wachtende bestellingen en betaalmethoden staan apart vermeld. De verzendstatus van de webshop is niet hetzelfde als de boekingsstatus in Minox; die controleer je in het KB Data-portaal.
 
 **Btw-afhandeling:** facturen worden automatisch correct geclassificeerd — binnenlandse orders, EU-zakelijke orders met een geldig btw-nummer (ICP, 0% btw/verlegd), overige EU-orders (OSS) en orders buiten de EU (export, 0% btw) worden allemaal naar Minox gesynchroniseerd. **Bekende beperking:** Noord-Ierland wordt op basis van het landcode-veld niet te onderscheiden van de rest van het Verenigd Koninkrijk, en wordt daardoor als export behandeld terwijl het voor goederen eigenlijk nog EU-btw-regels volgt.
 
@@ -33,6 +34,7 @@ Deze plugin vereist een actief KB Data Solutions-account met een Minox-koppeling
 1. Installeer en activeer de plugin.
 2. Je wordt automatisch doorgestuurd naar de opstart-wizard. Volg de stappen met de inloggegevens die je van KB Data Solutions hebt ontvangen.
 3. Instellingen later aanpassen: via WooCommerce → Minox Koppeling (toont automatisch een instellingenpagina zodra de koppeling actief is, geen wizard meer). Onder WooCommerce → Instellingen → Integraties → Minox Koppeling staat alleen een knop naar die pagina.
+4. Toegangsgegevens wijzigen of opnieuw verbinden: open **Geavanceerde verbindingsinstellingen**. Opgeslagen gegevens blijven verborgen; lege invoervelden vervangen ze niet. Voor een afwijkend btw-nummerveld open je de optionele instellingen voor zakelijke EU-verkopen.
 
 == Frequently Asked Questions ==
 

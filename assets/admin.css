@@ -1,6 +1,6 @@
 .minox-wc-wizard { max-width: 760px; margin-top: 20px; }
-.minox-wc-page { margin-top: 20px; }
-.minox-wc-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.minox-wc-page { max-width: 1280px; margin-top: 20px; }
+.minox-wc-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 1100px) { .minox-wc-columns { grid-template-columns: minmax(0, 1fr); } }
 .minox-wc-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
 .minox-wc-header h1 { margin: 0; font-size: 20px; line-height: 1.3; color: #3A3A4A; }
@@ -22,6 +22,78 @@
     padding: 28px 32px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
 }
 .minox-wc-card h2 { margin-top: 0; font-size: 16px; color: #3A3A4A; }
+.minox-wc-page p,
+.minox-wc-wizard p { font-size: 14px; line-height: 1.65; }
+.minox-wc-section-intro { margin: 0 0 24px; color: #50575e; }
+.minox-wc-support-column { display: grid; gap: 20px; min-width: 0; }
+.minox-wc-overview {
+    background: #fff; border: 1px solid #dcdcde; border-radius: 8px;
+    padding: 24px 28px; margin: 0 0 24px;
+}
+.minox-wc-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.minox-wc-section-heading h2 { margin: 0; font-size: 18px; line-height: 1.4; color: #3A3A4A; }
+.minox-wc-badge { display: inline-flex; padding: 4px 10px; border-radius: 20px; font-size: 12px; line-height: 1.5; font-weight: 600; }
+.minox-wc-badge.is-warning { background: #fff4d5; color: #754500; }
+.minox-wc-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 16px; }
+.minox-wc-status-grid > div { padding: 0 24px; border-inline-start: 1px solid #e4e7eb; min-width: 0; }
+.minox-wc-status-grid > div:first-child { padding-inline-start: 0; border: 0; }
+.minox-wc-status-grid dt { color: #50575e; font-size: 13px; margin-bottom: 6px; }
+.minox-wc-status-grid dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.minox-wc-status-grid dd strong,
+.minox-wc-status-grid dd a { display: block; }
+.minox-wc-status-grid dd a { margin-top: 8px; font-size: 13px; }
+.minox-wc-help { display: block; font-size: 13px !important; color: #50575e; line-height: 1.6; margin-top: 6px; }
+.minox-wc-overview > .minox-wc-help { border-top: 1px solid #e4e7eb; padding-top: 14px; margin-bottom: 0; }
+.minox-wc-page .minox-wc-field { margin-bottom: 24px; }
+.minox-wc-field legend { font-weight: 600; font-size: 14px; color: #3A3A4A; padding: 0; }
+.minox-wc-trigger { border: 0; padding: 0; min-width: 0; }
+.minox-wc-field .minox-wc-checkbox { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer; min-height: 28px; }
+.minox-wc-checkbox input[type=checkbox] { margin: 3px 0 0; flex-shrink: 0; }
+.minox-wc-field h3 { font-size: 14px; margin: 0 0 8px; }
+.minox-wc-trigger > p:not(.minox-wc-help) { margin: 10px 0 0; }
+.minox-wc-trigger > p > label {
+    display: flex; align-items: center; gap: 10px; border: 1px solid #c3c4c7;
+    border-radius: 6px; padding: 12px 14px; min-height: 24px; margin: 0; cursor: pointer;
+}
+.minox-wc-trigger > p > label:has(input:checked) { border-color: #00806a; background: #f2fcf9; }
+.minox-wc-trigger input[type=radio] { margin: 0; flex-shrink: 0; }
+.minox-wc-disclosure { border-top: 1px solid #dcdcde; padding-top: 18px; margin-top: 24px; scroll-margin-top: 52px; }
+.minox-wc-disclosure > summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; color: #3A3A4A; }
+.minox-wc-disclosure-body { padding-top: 8px; }
+.minox-wc-vat-override { margin: 16px 0; padding: 12px 14px; background: #f6f7f7; border-radius: 6px; }
+.minox-wc-vat-override summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.minox-wc-source-status { border-inline-start: 3px solid #00806a; padding-inline-start: 12px; }
+.minox-wc-save-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    position: sticky; bottom: 0; background: #fff; border-top: 1px solid #dcdcde;
+    padding: 16px 0 0; margin-top: 24px; z-index: 1;
+}
+.minox-wc-save-bar > p { margin: 0; }
+.minox-wc-save-bar > .minox-wc-help { margin: 0; }
+.minox-wc-card .button { min-height: 40px; padding: 4px 14px; white-space: normal; text-align: center; }
+.minox-wc-page input[type=checkbox],
+.minox-wc-page input[type=radio],
+.minox-wc-wizard input[type=checkbox],
+.minox-wc-wizard input[type=radio] { accent-color: #00806a; }
+.minox-wc-page a:focus-visible,
+.minox-wc-page summary:focus-visible,
+.minox-wc-page .button:focus-visible { outline: 2px solid #2271b1; outline-offset: 3px; box-shadow: none; }
+.minox-wc-problem-orders li { margin-bottom: 12px; overflow-wrap: anywhere; }
+#minox-wc-payment-methods,
+#minox-wc-delivery { scroll-margin-top: 52px; }
+@media (max-width: 782px) {
+    .minox-wc-page, .minox-wc-wizard { margin-right: 10px; }
+    .minox-wc-card, .minox-wc-overview { padding: 20px; }
+    .minox-wc-status-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+    .minox-wc-status-grid > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; padding: 12px 0 0; border-inline-start: 0; border-top: 1px solid #e4e7eb; }
+    .minox-wc-status-grid > div:first-child { padding: 0; }
+    .minox-wc-status-grid dt { margin: 0; }
+    .minox-wc-status-grid dd { font-size: 14px; }
+    .minox-wc-section-heading h2 { font-size: 16px; }
+    .minox-wc-save-bar { flex-wrap: wrap; }
+    .minox-wc-save-bar > p, .minox-wc-save-bar .button { width: 100%; }
+    .minox-wc-disclosure, #minox-wc-payment-methods, #minox-wc-delivery { scroll-margin-top: 64px; }
+}
 .minox-wc-intro {
     background: #f2fcf9; border: 1px solid #c3f3e6; border-radius: 6px;
     padding: 18px 20px; margin-bottom: 24px;
@@ -35,7 +107,7 @@
 .minox-wc-field { margin-bottom: 16px; }
 .minox-wc-field label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; color: #3A3A4A; }
 .minox-wc-field input[type=text], .minox-wc-field input[type=password] {
-    width: 100%; max-width: 420px;
+    width: 100%; max-width: 420px; box-sizing: border-box;
 }
 .minox-wc-credential-field .minox-wc-credential-masked {
     font-family: monospace; font-size: 14px; margin: 0 0 4px; color: #3A3A4A;
@@ -54,11 +126,11 @@
     display: block;
 }
 .minox-wc-credential-field .minox-wc-credential-toggle:focus ~ .minox-wc-credential-toggle-label {
-    outline: 2px solid #00D4AA; outline-offset: 2px;
+    outline: 2px solid #2271b1; outline-offset: 2px;
 }
 .minox-wc-pdf-notice-footnote {
     margin-top: 8px !important; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08);
-    font-size: 12px; color: #646970;
+    font-size: 13px; color: #50575e;
 }
 .minox-wc-card .button-primary {
     background: #00D4AA; border-color: #00D4AA; color: #3A3A4A; font-weight: 600; text-shadow: none; box-shadow: none;

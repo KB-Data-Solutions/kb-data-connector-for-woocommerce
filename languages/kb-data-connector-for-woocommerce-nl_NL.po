@@ -167,7 +167,7 @@ msgstr "Er wordt niets automatisch geïnstalleerd."
 
 #: src/Setup/VatNumberSourceSettings.php:35
 msgid "Already using another plugin? No need to replace it; we help connect the right order field."
-msgstr "Gebruikt u al een andere plugin? U hoeft die niet te vervangen; we helpen het juiste orderveld te koppelen."
+msgstr "Gebruik je al een andere plugin? Je hoeft die niet te vervangen; we helpen het juiste orderveld te koppelen."
 
 #: src/Setup/VatNumberSourceSettings.php:36
 msgid "Custom VAT field name (optional)"
@@ -325,7 +325,7 @@ msgstr "%1$s %2$d orders en %3$d terugbetalingen verwerkt, %4$d mislukt."
 
 #: src/Setup/WizardPage.php:388
 msgid "Older orders are imported on request in the KB Data portal (Webshop connections → Import orders). The shop then processes the import in the background; failed orders get an order note."
-msgstr "Oudere orders importeren vraagt u aan in het KB Data-portaal (Webshop Koppelingen → Orders importeren). De webshop verwerkt de import daarna automatisch op de achtergrond; mislukte orders krijgen een ordernotitie."
+msgstr "Een import van oudere bestellingen vraag je aan in het KB Data-portaal via Webshop Koppelingen → Orders importeren. De webshop verwerkt de import op de achtergrond. Bij een mislukte verzending staat een toelichting bij de bestelling."
 
 #: src/Setup/WizardPage.php:510
 msgid "Connect account"
@@ -662,3 +662,150 @@ msgstr "Automatische updates staan uit. Je zet ze aan op de pluginpagina van Wor
 #: src/Setup/WizardPage.php
 msgid "Go to the plugins page"
 msgstr "Naar de pluginpagina"
+
+msgid "Connection needs attention"
+msgstr "Verbinding vraagt aandacht"
+
+msgid "Last connection successful"
+msgstr "Laatste contact geslaagd"
+
+msgid "Not confirmed yet"
+msgstr "Nog niet bevestigd"
+
+msgid "Your connection at a glance"
+msgstr "Status van je koppeling"
+
+msgid "Action needed"
+msgstr "Actie nodig"
+
+msgid "Recorded status"
+msgstr "Laatst bekende status"
+
+msgid "Connection with KB Data"
+msgstr "Verbinding met KB Data"
+
+msgid "Check connection details"
+msgstr "Toegangsgegevens controleren"
+
+msgid "Order delivery"
+msgstr "Bestellingen doorsturen"
+
+#, php-format
+msgid "%d waiting to be sent"
+msgstr "%d wachtend"
+
+#, php-format
+msgid "%d need attention"
+msgstr "Aandacht nodig: %d"
+
+msgid "View delivery details"
+msgstr "Verzenddetails bekijken"
+
+msgid "Synchronisation needs attention"
+msgstr "Controle nodig"
+
+msgid "Previously sent to KB Data"
+msgstr "Eerder doorgestuurd"
+
+msgid "No synchronisation recorded yet"
+msgstr "Nog niet vastgelegd"
+
+msgid "Review and try again"
+msgstr "Opnieuw proberen"
+
+msgid "Manage payment methods"
+msgstr "Betaalmethoden beheren"
+
+msgid "This is the delivery status known to this shop. Check the KB Data portal for the booking status in Minox."
+msgstr "Verzendstatus van deze webshop. Boekingen in Minox controleer je in het KB Data-portaal."
+
+msgid "The configured API address is not allowed. Contact your administrator."
+msgstr "Het ingestelde API-adres is niet toegestaan. Neem contact op met je beheerder."
+
+msgid "Automatic delivery"
+msgstr "Automatisch doorsturen"
+
+msgid "Choose what this shop sends to Minox. Changes take effect after saving."
+msgstr "Bepaal wat deze webshop naar Minox doorstuurt. Wijzigingen gelden na het opslaan."
+
+msgid "The PDF is attached to the booking in Minox."
+msgstr "De PDF wordt als bijlage bij de boeking in Minox opgeslagen."
+
+msgid "Advanced connection settings"
+msgstr "Geavanceerde verbindingsinstellingen"
+
+msgid "Only change these details when reconnecting or following advice from support. Leave empty fields unchanged to keep the saved credentials."
+msgstr "Wijzig deze gegevens alleen bij opnieuw verbinden of op advies van support. Laat invoervelden leeg om de opgeslagen toegangsgegevens te behouden."
+
+msgid "Your changes are only applied after saving."
+msgstr "Je wijzigingen worden pas toegepast na opslaan."
+
+msgid "Delivery and maintenance"
+msgstr "Verzending en beheer"
+
+#, php-format
+msgid "KB Data refuses the connection: %s. Check the saved credentials under Advanced connection settings. Orders are kept for delivery when the connection works again."
+msgstr "KB Data weigert de verbinding: %s. Controleer de toegangsgegevens onder Geavanceerde verbindingsinstellingen. Bestellingen blijven bewaard voor verzending zodra de verbinding weer werkt."
+
+msgid "No local delivery issues are recorded."
+msgstr "Er zijn geen lokale verzendproblemen geregistreerd."
+
+msgid "Payment methods are sent automatically when they change. Manage their ledger accounts in the KB Data portal."
+msgstr "Betaalmethoden worden automatisch doorgestuurd als ze wijzigen. De grootboekrekeningen koppel je in het KB Data-portaal."
+
+msgid "Synchronise again"
+msgstr "Opnieuw synchroniseren"
+
+msgid "Older orders"
+msgstr "Oudere bestellingen"
+
+msgid "Open the KB Data portal"
+msgstr "KB Data-portaal openen"
+
+msgid "Set up automatic delivery"
+msgstr "Automatisch doorsturen instellen"
+
+msgid "Send orders to Minox when"
+msgstr "Bestellingen doorsturen naar Minox bij"
+
+msgid "The selected WooCommerce order status starts delivery to KB Data. This does not send an email to your customer or confirm that payment was received."
+msgstr "De gekozen WooCommerce-orderstatus start de verzending naar KB Data. Hiermee verstuur je geen e-mail naar je klant en bevestig je geen betaling."
+
+msgid "Processing or completed"
+msgstr "In behandeling of afgerond"
+
+msgid "Completed only"
+msgstr "Alleen afgerond"
+
+msgid "Include zero-total orders"
+msgstr "Ook bestellingen met een totaal van 0 doorsturen"
+
+msgid "For example, an order with a 100% discount."
+msgstr "Bijvoorbeeld een bestelling met 100% korting."
+
+msgid "Selling to consumers only? No action needed. For B2B sales within the EU, the order must contain a VAT number. Recognising a field is no proof that the number is valid."
+msgstr "Verkoop je alleen aan consumenten? Dan hoef je hier niets in te stellen. Voor zakelijke EU-verkopen moet het btw-nummer bij de bestelling staan. Een herkend veld bewijst niet dat het nummer geldig is."
+
+msgid "Known order fields are read automatically. No manual field setting is needed."
+msgstr "Bekende ordervelden worden automatisch gelezen. Je hoeft geen veldnaam in te stellen."
+
+msgid "Use a different VAT number field"
+msgstr "Een ander btw-nummerveld gebruiken"
+
+msgid "Leave empty for automatic detection. Only enter the technical order field name, never a VAT number or key."
+msgstr "Laat leeg voor automatische herkenning. Vul alleen de technische orderveldnaam in, nooit een btw-nummer of sleutel."
+
+msgid "The connector does not change amounts or VAT rates in WooCommerce. Conflicting VAT numbers stop delivery until the correct source is selected."
+msgstr "De koppeling wijzigt geen bedragen of btw-tarieven in WooCommerce. Tegenstrijdige btw-nummers stoppen de verzending totdat de juiste bron is gekozen."
+
+#, php-format
+msgid "Last success: %s"
+msgstr "Laatste geslaagde verbinding: %s"
+
+#, php-format
+msgid "No supported invoice PDF plugin was found. Install %s to attach PDF invoices automatically. Orders are still sent without a PDF attachment."
+msgstr "Er is geen ondersteunde factuur-PDF-plugin gevonden. Installeer %s om facturen automatisch als PDF bij te voegen. Zonder PDF-bijlage worden bestellingen wel doorgestuurd."
+
+#, php-format
+msgid "Using another invoice plugin? %s so we can help."
+msgstr "Gebruik je een andere factuurplugin? %s, dan helpen we je verder."
