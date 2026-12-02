@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.13.0...v0.13.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* book a refund without lines with the VAT of its order ([ebe730b](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/ebe730b3634ed9fcb1a0fc1bc5ffc6e2199062f4))
+* book a refund without lines with the VAT of its order ([3d125c2](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/3d125c21c27bcab62347f99773c8a2aa945c81d3))
+
 ## [0.13.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.12.1...v0.13.0) (2026-12-01)
 
 
