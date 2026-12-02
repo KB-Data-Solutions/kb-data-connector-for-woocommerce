@@ -6,6 +6,7 @@ namespace MinoxWooCommerce\Setup;
 
 use MinoxWooCommerce\Integration;
 use MinoxWooCommerce\Sync\ConnectionHealth;
+use MinoxWooCommerce\Sync\OrderResend;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
 use WC_Order;
@@ -91,11 +92,12 @@ final class SyncStatusNotices
         }
 
         $eligible = in_array($order->get_status(), (new OrderSyncQueue(Integration::instance()))->eligibleStatuses(), true);
-        $needsResend = $order->get_meta(OrderSyncQueue::META_STATUS) !== ''
-            || ($eligible && $order->get_meta(OrderSyncService::META_INVOICE_ID) === '');
+        $sent = $order->get_meta(OrderSyncService::META_INVOICE_ID) !== '';
 
-        if ($needsResend) {
+        if ($order->get_meta(OrderSyncQueue::META_STATUS) !== '' || ($eligible && !$sent)) {
             $actions[self::ORDER_ACTION] = __('Send to Minox again', 'kb-data-connector-for-woocommerce');
+        } elseif ($eligible && $sent) {
+            $actions[self::ORDER_ACTION] = __('Send corrected order to Minox again', 'kb-data-connector-for-woocommerce');
         }
 
         return $actions;
@@ -103,6 +105,12 @@ final class SyncStatusNotices
 
     public static function retryOrder(WC_Order $order): void
     {
+        if ($order->get_meta(OrderSyncService::META_INVOICE_ID) !== '') {
+            OrderResend::resend($order);
+
+            return;
+        }
+
         OrderSyncQueue::retryOrder($order);
         $order->add_order_note(__('Minox Connector: manually rescheduled for sending to Minox.', 'kb-data-connector-for-woocommerce'));
     }

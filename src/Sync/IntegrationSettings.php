@@ -16,6 +16,8 @@ interface IntegrationSettings
 
     public function syncRefunds(): bool;
 
+    public function syncZeroOrders(): bool;
+
     public function vatNumberMetaKey(): ?string;
 
     public function makeClient(): ?Client;

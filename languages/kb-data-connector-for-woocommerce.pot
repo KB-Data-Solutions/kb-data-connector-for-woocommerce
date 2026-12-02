@@ -603,3 +603,57 @@ msgstr ""
 #, php-format
 msgid "Minox Connector: the credit note for refund %d is already booked or resolved in KB Data, so it was left unchanged."
 msgstr ""
+
+#: src/Sync/OrderResend.php
+msgid "Minox Connector: the order is sent to Minox again with its current details. KB Data only replaces an invoice whose booking failed; a booked invoice stays as it is."
+msgstr ""
+
+#: src/Sync/OrderResend.php
+msgid "Minox Connector: the invoice is already booked, still being processed or resolved by hand in KB Data, so it was left unchanged."
+msgstr ""
+
+#. translators: %s: why KB Data did not accept the corrected order
+#: src/Sync/OrderResend.php
+#, php-format
+msgid "Minox Connector: the corrected order was not accepted, so the earlier version stays in KB Data. %s Fix the cause and send the order again."
+msgstr ""
+
+#: src/Setup/SyncStatusNotices.php
+msgid "Send corrected order to Minox again"
+msgstr ""
+
+#: src/Sync/RejectionReasons.php
+msgid "The order has 0% VAT for a buyer in another EU country with a VAT number, but without a company name in the billing address. Without a company name this is not an intra-Community supply (reverse charge). Add the company name to the billing address."
+msgstr ""
+
+#: src/Sync/RejectionReasons.php
+msgid "The order has 0% VAT for a business in another EU country, but no VAT number was sent. Check that the order holds the VAT number and that the VAT field in the Minox Connector settings is the right one."
+msgstr ""
+
+#: src/Sync/RejectionReasons.php
+msgid "The order has 0% VAT for a business in another EU country, but its VAT number is not formatted as a VAT number of that country (country code plus the right number of digits). Correct the VAT number in the order."
+msgstr ""
+
+#: src/Sync/RejectionReasons.php
+msgid "The order has 0% VAT for a buyer in another EU country without a company name or VAT number. For a business, add the company name to the billing address and the VAT number; a consumer always pays VAT."
+msgstr ""
+
+#: src/Sync/RejectionReasons.php
+msgid "The credit note has no VAT for a consumer in another EU country. Check the VAT of the refund and of the order."
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Orders of 0"
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Also send orders with a total of 0 to Minox (for example with a 100% discount), so the invoice numbering has no gaps"
+msgstr ""
+
+#: src/Sync/OrderSyncService.php
+msgid "Minox Connector: not sent to Minox. The order total is 0 and the connector settings say not to send such orders."
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Status"
+msgstr ""

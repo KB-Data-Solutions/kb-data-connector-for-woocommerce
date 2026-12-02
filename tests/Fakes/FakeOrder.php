@@ -15,6 +15,8 @@ final class FakeOrder extends WC_Order
     /** @var list<string> */
     public array $notes = [];
 
+    public ?string $total = null;
+
     /** @param list<WC_Order_Refund> $refunds */
     public function __construct(private readonly int $id, public string $status = 'processing', private readonly array $refunds = [])
     {
@@ -28,6 +30,11 @@ final class FakeOrder extends WC_Order
     public function get_status(): string
     {
         return $this->status;
+    }
+
+    public function get_total(): string
+    {
+        return $this->total ?? parent::get_total();
     }
 
     public function get_meta(string $key): mixed

@@ -12,7 +12,7 @@ final class RefundVatCorrection
 {
     public const string HOOK = 'minox_wc_correct_refund_vat';
     public const string DONE_OPTION = 'minox_wc_refund_vat_corrected';
-    public const string META_PREVIOUS_INVOICE_ID = '_minox_corrected_from';
+    public const string META_PREVIOUS_INVOICE_ID = PreviousInvoice::META;
 
     private const string GROUP = 'minox-commerce';
 
@@ -59,9 +59,7 @@ final class RefundVatCorrection
                 continue;
             }
 
-            $refund->update_meta_data(self::META_PREVIOUS_INVOICE_ID, $refund->get_meta(OrderSyncService::META_INVOICE_ID));
-            $refund->delete_meta_data(OrderSyncService::META_INVOICE_ID);
-            $refund->save_meta_data();
+            PreviousInvoice::setAside($refund);
             OrderSyncQueue::enqueueRefund($order->get_id(), $refund);
             $order->add_order_note(sprintf(
                 /* translators: %d: refund ID */
@@ -81,15 +79,10 @@ final class RefundVatCorrection
 
     public static function keepEarlierVersion(WC_Order $order, WC_Order_Refund $refund): bool
     {
-        $previous = $refund->get_meta(self::META_PREVIOUS_INVOICE_ID);
-
-        if ($previous === '') {
+        if (!PreviousInvoice::restore($refund)) {
             return false;
         }
 
-        $refund->update_meta_data(OrderSyncService::META_INVOICE_ID, $previous);
-        $refund->delete_meta_data(self::META_PREVIOUS_INVOICE_ID);
-        $refund->save_meta_data();
         $order->add_order_note(sprintf(
             /* translators: %d: refund ID */
             __('Minox Connector: the credit note for refund %d is already booked or resolved in KB Data, so it was left unchanged.', 'kb-data-connector-for-woocommerce'),

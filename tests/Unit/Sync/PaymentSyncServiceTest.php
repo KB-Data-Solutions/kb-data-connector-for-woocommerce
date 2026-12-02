@@ -168,6 +168,10 @@ final class PaymentSyncServiceTest extends TestCase
             {
                 return true;
             }
+            public function syncZeroOrders(): bool
+            {
+                return true;
+            }
             public function vatNumberMetaKey(): ?string
             {
                 return null;

@@ -258,6 +258,10 @@ final class ImportJobServiceTest extends TestCase
             {
                 return $this->refunds;
             }
+            public function syncZeroOrders(): bool
+            {
+                return true;
+            }
             public function vatNumberMetaKey(): ?string
             {
                 return null;

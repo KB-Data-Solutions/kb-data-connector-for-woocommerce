@@ -14,6 +14,7 @@ use WC_Order_Refund;
 class OrderSyncService
 {
     public const string META_INVOICE_ID = '_minox_invoice_id';
+    public const string META_NOT_SENT = '_minox_not_sent_zero_amount';
 
     private const string META_DEBTOR_ID = '_minox_debtor_id';
 
@@ -64,6 +65,12 @@ class OrderSyncService
             return SyncOutcome::alreadySynced();
         }
 
+        if (!$integration->syncZeroOrders() && self::isZeroAmount($order)) {
+            self::noteNotSent($order);
+
+            return SyncOutcome::notSent();
+        }
+
         $client = $integration->makeClient();
 
         if ($client === null) {
@@ -82,6 +89,8 @@ class OrderSyncService
 
             $invoice = $client->invoices()->create($invoiceRequest, $idempotencyKey.'-invoice');
             $order->update_meta_data(self::META_INVOICE_ID, $invoice->id);
+            $order->delete_meta_data(PreviousInvoice::META);
+            $order->delete_meta_data(self::META_NOT_SENT);
             $order->save_meta_data();
             ConnectionHealth::recordSuccess();
             PaymentSyncService::schedule($order->get_id());
@@ -136,7 +145,7 @@ class OrderSyncService
 
             $invoice = $client->invoices()->create($invoiceRequest, $idempotencyKey.'-invoice');
             $refund->update_meta_data(self::META_INVOICE_ID, $invoice->id);
-            $refund->delete_meta_data(RefundVatCorrection::META_PREVIOUS_INVOICE_ID);
+            $refund->delete_meta_data(PreviousInvoice::META);
             $refund->save_meta_data();
             ConnectionHealth::recordSuccess();
 
@@ -170,6 +179,22 @@ class OrderSyncService
         return $prefix.'-'.substr(hash('sha256', $payload.'|'.$document), 0, 16);
     }
 
+    public static function isZeroAmount(WC_Order $order): bool
+    {
+        return round((float) $order->get_total(), 2) === 0.0;
+    }
+
+    private static function noteNotSent(WC_Order $order): void
+    {
+        if ($order->get_meta(self::META_NOT_SENT) !== '') {
+            return;
+        }
+
+        $order->update_meta_data(self::META_NOT_SENT, 'yes');
+        $order->save_meta_data();
+        $order->add_order_note(__('Minox Connector: not sent to Minox. The order total is 0 and the connector settings say not to send such orders.', 'kb-data-connector-for-woocommerce'));
+    }
+
     private static function classify(Throwable $exception, string $subject): SyncOutcome
     {
         if ($exception instanceof AuthenticationException) {
@@ -181,7 +206,7 @@ class OrderSyncService
 
     private static function noteText(Throwable $exception, SyncOutcome $outcome): string
     {
-        return $exception->getMessage().' '.($outcome->retryable
+        return (RejectionReasons::explain($outcome->errorCode) ?? $exception->getMessage()).' '.($outcome->retryable
             ? __('The connector retries automatically.', 'kb-data-connector-for-woocommerce')
             : __('This is not retried automatically; fix the cause and choose "Send to Minox again" in the order actions.', 'kb-data-connector-for-woocommerce'));
     }
