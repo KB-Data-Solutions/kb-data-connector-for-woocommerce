@@ -54,7 +54,7 @@ final class ImportJobServiceTest extends TestCase
         Functions\when('wp_timezone')->justReturn(new DateTimeZone('Europe/Amsterdam'));
         Functions\when('as_has_scheduled_action')->justReturn(false);
         Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = [], string $group = '', bool $unique = false): int {
-            if ($unique && array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === $hook) !== []) {
+            if ($unique && array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === $hook && $action['args'] === $args) !== []) {
                 return 0;
             }
             $this->scheduled[] = ['hook' => $hook, 'args' => $args];
