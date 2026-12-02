@@ -21,6 +21,7 @@ final class CredentialFieldTest extends TestCase
         Functions\when('esc_attr')->alias($escape);
         Functions\when('esc_html__')->alias($escape);
         Functions\when('esc_attr__')->alias($escape);
+        Functions\when('wp_unslash')->returnArg();
     }
 
     protected function tearDown(): void
@@ -48,6 +49,34 @@ final class CredentialFieldTest extends TestCase
         self::assertStringNotContainsString('a1b2c3d4', $html);
         self::assertStringContainsString('f2d1', $html);
         self::assertStringContainsString('name="client_id" value=""', $html);
+    }
+
+    public function test_a_stored_credential_only_changes_when_change_was_chosen(): void
+    {
+        $html = CredentialField::render('client_secret', 'Client Secret', 'stored-secret', false, 'password');
+
+        self::assertStringContainsString('name="client_secret_change" value="yes"', $html);
+        self::assertSame('', CredentialField::posted(['client_secret' => 'filled-in-by-a-password-manager'], 'client_secret'));
+        self::assertSame('new-secret', CredentialField::posted(['client_secret' => ' new-secret ', 'client_secret_change' => 'yes'], 'client_secret'));
+    }
+
+    public function test_a_first_credential_is_taken_as_typed(): void
+    {
+        $html = CredentialField::render('client_id', 'Client ID', '', true);
+
+        self::assertStringContainsString('type="hidden" name="client_id_change" value="yes"', $html);
+    }
+
+    public function test_password_managers_are_asked_to_leave_the_fields_alone(): void
+    {
+        $secret = CredentialField::render('client_secret', 'Client Secret', 'stored-secret', false, 'password');
+        $id = CredentialField::render('client_id', 'Client ID', 'stored-id', true);
+
+        self::assertStringContainsString('autocomplete="new-password"', $secret);
+        self::assertStringContainsString('autocomplete="off"', $id);
+        self::assertStringContainsString('data-bwignore="true"', $secret);
+        self::assertStringContainsString('data-1p-ignore="true"', $id);
+        self::assertStringContainsString('data-lpignore="true"', $id);
     }
 
     public function test_an_empty_credential_renders_a_plain_empty_field(): void
