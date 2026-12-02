@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.14.1...v0.15.0) (2026-12-02)
+
+
+### Features
+
+* improve the Minox setup screen ([26a1850](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/26a1850eb1f8c0679b49d26ad0f21d07f623bd20))
+* improve the Minox setup screen ([749a3b6](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/749a3b69d35cf4a066f710119f0f1f38dea128dc))
+
+
+### Bug Fixes
+
+* keep the Client ID and Secret when a password manager fills the settings form ([069a533](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/069a53341e2ef895935fc040dd3cd86cf36ceb48))
+
 ## [0.14.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.14.0...v0.14.1) (2026-12-02)
 
 
