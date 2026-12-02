@@ -13,8 +13,10 @@ use KBDataSolutions\Sdk\Exception\RateLimitException;
 use KBDataSolutions\Sdk\Exception\TransportException;
 use KBDataSolutions\Sdk\Exception\ValidationException;
 use MinoxWooCommerce\Sync\IntegrationSettings;
+use MinoxWooCommerce\Sync\OrderResend;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
+use MinoxWooCommerce\Sync\PreviousInvoice;
 use MinoxWooCommerce\Sync\RefundVatCorrection;
 use MinoxWooCommerce\Sync\SyncOutcome;
 use MinoxWooCommerce\Tests\Fakes\FakeOrder;
@@ -211,6 +213,116 @@ final class OrderSyncQueueTest extends TestCase
         self::assertArrayNotHasKey(OrderSyncService::META_INVOICE_ID, $refund->meta);
     }
 
+    public function test_resending_a_sent_order_sets_its_invoice_aside_and_sends_it_now(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[OrderSyncService::META_INVOICE_ID] = 'inv-10';
+
+        OrderResend::resend($order);
+
+        self::assertArrayNotHasKey(OrderSyncService::META_INVOICE_ID, $order->meta);
+        self::assertSame('inv-10', $order->meta[PreviousInvoice::META]);
+        self::assertSame([['hook' => OrderSyncQueue::ORDER_HOOK, 'args' => [10], 'delay' => 0]], $this->scheduled);
+        self::assertStringContainsString('sent to Minox again', $order->notes[0]);
+    }
+
+    public function test_a_resent_order_that_is_accepted_is_cleared(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[PreviousInvoice::META] = 'inv-10';
+        $this->orders->expects('syncOrder')->with($order, Mockery::any(), false)->andReturnUsing(static function (FakeOrder $order): SyncOutcome {
+            $order->meta[OrderSyncService::META_INVOICE_ID] = 'inv-10';
+            unset($order->meta[PreviousInvoice::META]);
+
+            return SyncOutcome::synced();
+        });
+
+        $this->queue()->processOrder(10);
+
+        self::assertSame('inv-10', $order->meta[OrderSyncService::META_INVOICE_ID]);
+        self::assertArrayNotHasKey(OrderSyncQueue::META_STATUS, $order->meta);
+    }
+
+    public function test_a_resent_order_that_kb_data_refuses_keeps_its_earlier_invoice_and_says_why(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[PreviousInvoice::META] = 'inv-10';
+        $order->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->orders->expects('syncOrder')->andReturn(SyncOutcome::fromException(new ValidationException('0% VAT', [], 'ICP_VAT_NUMBER_INVALID'), 'Order 10'));
+
+        $this->queue()->processOrder(10);
+
+        self::assertSame('inv-10', $order->meta[OrderSyncService::META_INVOICE_ID]);
+        self::assertArrayNotHasKey(PreviousInvoice::META, $order->meta);
+        self::assertArrayNotHasKey(OrderSyncQueue::META_STATUS, $order->meta);
+        self::assertStringContainsString('earlier version stays', $order->notes[0]);
+        self::assertStringContainsString('VAT number is not formatted', $order->notes[0]);
+    }
+
+    public function test_a_resent_order_that_is_already_booked_keeps_its_earlier_invoice(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[PreviousInvoice::META] = 'inv-10';
+        $this->orders->expects('syncOrder')->andReturn(SyncOutcome::fromException(new ConflictException('changed', 'INVOICE_ALREADY_SUBMITTED'), 'Order 10'));
+
+        $this->queue()->processOrder(10);
+
+        self::assertSame('inv-10', $order->meta[OrderSyncService::META_INVOICE_ID]);
+        self::assertStringContainsString('left unchanged', $order->notes[0]);
+    }
+
+    public function test_a_resent_order_keeps_retrying_through_a_temporary_failure(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[PreviousInvoice::META] = 'inv-10';
+        $this->orders->expects('syncOrder')->andReturn(SyncOutcome::failed('Order 10: timeout'));
+
+        $this->queue()->processOrder(10);
+
+        self::assertSame('inv-10', $order->meta[PreviousInvoice::META]);
+        self::assertSame(OrderSyncQueue::STATUS_RETRYING, $order->meta[OrderSyncQueue::META_STATUS]);
+    }
+
+    public function test_a_refused_order_is_explained_by_its_error_code(): void
+    {
+        $outcome = SyncOutcome::fromException(new ValidationException('The invoice has 0% VAT for a buyer in SK', [], 'ICP_COMPANY_NAME_MISSING'), 'Order 10');
+
+        self::assertSame('ICP_COMPANY_NAME_MISSING', $outcome->errorCode);
+        self::assertFalse($outcome->retryable);
+        self::assertStringStartsWith('Order 10: The order has 0% VAT for a buyer in another EU country with a VAT number, but without a company name', (string) $outcome->message);
+        self::assertSame('Order 10: something else', SyncOutcome::fromException(new ValidationException('something else', [], 'OTHER'), 'Order 10')->message);
+    }
+
+    public function test_an_order_that_is_not_sent_is_cleared_and_its_refunds_follow(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->orders->expects('syncOrder')->andReturnUsing(static function (FakeOrder $order): SyncOutcome {
+            $order->meta[OrderSyncService::META_NOT_SENT] = 'yes';
+
+            return SyncOutcome::notSent();
+        });
+        $refund = $this->stored(new FakeRefund(20, 10));
+        $refund->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->orders->expects('syncOrderRefund')->never();
+
+        $this->queue()->processOrder(10);
+        $this->queue()->processRefund(10, 20);
+
+        self::assertArrayNotHasKey(OrderSyncQueue::META_STATUS, $order->meta);
+        self::assertArrayNotHasKey(OrderSyncQueue::META_STATUS, $refund->meta);
+        self::assertSame([], $this->scheduled);
+    }
+
+    public function test_reconcile_leaves_orders_that_are_not_sent_alone(): void
+    {
+        $this->options[OrderSyncQueue::LIVE_SINCE_OPTION] = time() - 3600;
+
+        $this->queue()->reconcile();
+
+        self::assertContains(['key' => OrderSyncService::META_NOT_SENT, 'compare' => 'NOT EXISTS'], $this->queries[2]['meta_query']);
+    }
+
     public function test_reconcile_requeues_owed_orders_and_only_looks_back_to_go_live(): void
     {
         $this->options[OrderSyncQueue::LIVE_SINCE_OPTION] = time() - 3600;
@@ -290,6 +402,10 @@ final class OrderSyncQueueTest extends TestCase
                 return false;
             }
             public function syncRefunds(): bool
+            {
+                return true;
+            }
+            public function syncZeroOrders(): bool
             {
                 return true;
             }

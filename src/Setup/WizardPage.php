@@ -89,6 +89,7 @@ final class WizardPage
                     ? $_POST['sync_trigger_status']
                     : 'processing',
                 'sync_refunds' => self::postedSyncRefunds(),
+                'sync_zero_orders' => self::postedSyncZeroOrders(),
                 'vat_number_meta_key' => self::postedVatNumberMetaKey(),
             ]),
             default => null,
@@ -135,6 +136,7 @@ final class WizardPage
                 ? 'yes'
                 : 'no',
             'sync_refunds' => self::postedSyncRefunds(),
+            'sync_zero_orders' => self::postedSyncZeroOrders(),
             'auto_update' => self::postedAutoUpdate(),
             'vat_number_meta_key' => self::postedVatNumberMetaKey(),
         ]));
@@ -186,8 +188,9 @@ final class WizardPage
         }
 
         $integration = Integration::instance();
+        $showSettings = $integration->isConfigured() && !isset($_GET['step']);
 
-        echo '<div class="wrap minox-wc-wizard">';
+        echo '<div class="wrap '.($showSettings ? 'minox-wc-page' : 'minox-wc-wizard').'">';
         self::renderHeader();
 
         if ($integration->hasUnreadableCredentials()) {
@@ -196,7 +199,7 @@ final class WizardPage
                 .'</p></div>';
         }
 
-        if ($integration->isConfigured() && !isset($_GET['step'])) {
+        if ($showSettings) {
             self::renderSettingsPage($integration);
             echo '</div>';
 
@@ -224,6 +227,7 @@ final class WizardPage
                 .esc_html__('Settings saved.', 'kb-data-connector-for-woocommerce').'</p></div>';
         }
 
+        echo '<div class="minox-wc-columns">';
         echo '<div class="minox-wc-card">';
         echo '<h2>'.esc_html__('Settings', 'kb-data-connector-for-woocommerce').'</h2>';
         echo '<p>'.esc_html__('The connection with Minox is active. You can change the settings below.', 'kb-data-connector-for-woocommerce').'</p>';
@@ -262,6 +266,7 @@ final class WizardPage
         echo '</div>';
 
         self::renderSyncRefundsField($integration);
+        self::renderSyncZeroOrdersField($integration);
         self::renderAutoUpdateField($integration);
 
         echo TaxRoundingNotice::render();
@@ -269,13 +274,17 @@ final class WizardPage
 
         self::submitButton(__('Save settings', 'kb-data-connector-for-woocommerce'));
         echo '</form>';
+        echo '</div>';
 
+        echo '<div class="minox-wc-card">';
+        echo '<h2>'.esc_html__('Status', 'kb-data-connector-for-woocommerce').'</h2>';
         self::renderSyncHealth();
         self::renderPaymentMethodSync();
         self::renderImportStatus();
 
         echo '<p><a href="'.esc_url(self::url(1)).'">'
             .esc_html__('Set up the connection again (wizard)', 'kb-data-connector-for-woocommerce').'</a></p>';
+        echo '</div>';
         echo '</div>';
     }
 
@@ -552,6 +561,7 @@ final class WizardPage
         }
 
         self::renderSyncRefundsField($integration);
+        self::renderSyncZeroOrdersField($integration);
 
         echo TaxRoundingNotice::render();
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
@@ -599,6 +609,16 @@ final class WizardPage
         echo '</div>';
     }
 
+    private static function renderSyncZeroOrdersField(Integration $integration): void
+    {
+        echo '<div class="minox-wc-field"><label>'.esc_html__('Orders of 0', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<input type="hidden" name="sync_zero_orders" value="no">';
+        echo '<p><label><input type="checkbox" name="sync_zero_orders" value="yes" '
+            .checked($integration->syncZeroOrders(), true, false).'> '
+            .esc_html__('Also send orders with a total of 0 to Minox (for example with a 100% discount), so the invoice numbering has no gaps', 'kb-data-connector-for-woocommerce').'</label></p>';
+        echo '</div>';
+    }
+
     private static function renderAutoUpdateField(Integration $integration): void
     {
         echo '<div class="minox-wc-field"><label>'.esc_html__('Updates', 'kb-data-connector-for-woocommerce').'</label>';
@@ -619,6 +639,11 @@ final class WizardPage
     private static function postedSyncRefunds(): string
     {
         return ($_POST['sync_refunds'] ?? 'yes') === 'no' ? 'no' : 'yes';
+    }
+
+    private static function postedSyncZeroOrders(): string
+    {
+        return ($_POST['sync_zero_orders'] ?? 'yes') === 'no' ? 'no' : 'yes';
     }
 
     private static function postedAutoUpdate(): string

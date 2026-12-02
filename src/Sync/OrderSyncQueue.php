@@ -144,11 +144,23 @@ final class OrderSyncQueue
         }
 
         $attempts = (int) $order->get_meta(self::META_ATTEMPTS);
-        $outcome = $this->orders->syncOrder($order, $this->integration, $attempts === 0);
+        $outcome = $this->orders->syncOrder($order, $this->integration, $attempts === 0 && !PreviousInvoice::isSetAside($order));
 
         if ($outcome->isBooked()) {
             self::clear($order);
             $this->queueOpenRefunds($order);
+
+            return;
+        }
+
+        if ($outcome->isNotSent()) {
+            self::clear($order);
+
+            return;
+        }
+
+        if ($outcome->isFailed() && !$outcome->retryable && OrderResend::keepEarlierVersion($order, $outcome)) {
+            self::clear($order);
 
             return;
         }
@@ -178,6 +190,12 @@ final class OrderSyncQueue
         $attempts = (int) $refund->get_meta(self::META_ATTEMPTS);
 
         if ($order->get_meta(OrderSyncService::META_INVOICE_ID) === '') {
+            if ($order->get_meta(OrderSyncService::META_NOT_SENT) !== '') {
+                self::clear($refund);
+
+                return;
+            }
+
             if ($order->get_meta(self::META_STATUS) === self::STATUS_FAILED) {
                 self::park($refund, __('The order itself could not be sent to Minox.', 'kb-data-connector-for-woocommerce'));
 
@@ -361,6 +379,7 @@ final class OrderSyncQueue
                 'relation' => 'AND',
                 ['key' => OrderSyncService::META_INVOICE_ID, 'compare' => 'NOT EXISTS'],
                 ['key' => self::META_STATUS, 'compare' => 'NOT EXISTS'],
+                ['key' => OrderSyncService::META_NOT_SENT, 'compare' => 'NOT EXISTS'],
             ],
         ]));
     }

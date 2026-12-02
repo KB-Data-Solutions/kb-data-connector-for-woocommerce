@@ -16,6 +16,7 @@ final readonly class SyncOutcome
     public const string SYNCED = 'synced';
     public const string ALREADY_SYNCED = 'already_synced';
     public const string SKIPPED = 'skipped';
+    public const string NOT_SENT = 'not_sent';
     public const string FAILED = 'failed';
 
     private function __construct(
@@ -42,6 +43,11 @@ final readonly class SyncOutcome
         return new self(self::SKIPPED);
     }
 
+    public static function notSent(): self
+    {
+        return new self(self::NOT_SENT);
+    }
+
     public static function failed(string $message, ?int $retryAfterSeconds = null): self
     {
         return new self(self::FAILED, $message, true, $retryAfterSeconds);
@@ -61,7 +67,14 @@ final readonly class SyncOutcome
             $exception instanceof ConflictException => str_ends_with((string) $exception->errorCode(), '_IN_PROGRESS')
                 ? self::failed($message)
                 : new self(self::FAILED, $message, false, null, $exception->errorCode()),
-            $exception instanceof ValidationException, $exception instanceof MappingException => self::rejected($message),
+            $exception instanceof ValidationException => new self(
+                self::FAILED,
+                $subject.': '.(RejectionReasons::explain($exception->errorCode()) ?? $exception->getMessage()),
+                false,
+                null,
+                $exception->errorCode(),
+            ),
+            $exception instanceof MappingException => self::rejected($message),
             $exception instanceof SdkException => self::failed($message),
             default => self::rejected($message),
         };
@@ -75,6 +88,11 @@ final readonly class SyncOutcome
     public function isAlreadySubmitted(): bool
     {
         return $this->errorCode === 'INVOICE_ALREADY_SUBMITTED';
+    }
+
+    public function isNotSent(): bool
+    {
+        return $this->status === self::NOT_SENT;
     }
 
     public function isFailed(): bool
