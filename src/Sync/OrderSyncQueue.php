@@ -191,7 +191,7 @@ final class OrderSyncQueue
 
         $outcome = $this->orders->syncOrderRefund($order, $refund, $this->integration, $attempts === 0);
 
-        if ($outcome->isBooked()) {
+        if ($outcome->isBooked() || ($outcome->isAlreadySubmitted() && RefundVatCorrection::keepEarlierVersion($order, $refund))) {
             self::clear($refund);
 
             return;

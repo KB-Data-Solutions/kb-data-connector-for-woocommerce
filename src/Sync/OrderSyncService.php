@@ -136,6 +136,7 @@ class OrderSyncService
 
             $invoice = $client->invoices()->create($invoiceRequest, $idempotencyKey.'-invoice');
             $refund->update_meta_data(self::META_INVOICE_ID, $invoice->id);
+            $refund->delete_meta_data(RefundVatCorrection::META_PREVIOUS_INVOICE_ID);
             $refund->save_meta_data();
             ConnectionHealth::recordSuccess();
 

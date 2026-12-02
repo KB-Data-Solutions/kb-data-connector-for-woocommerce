@@ -228,6 +228,78 @@ final class OrderMapperTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $overrides */
+    public function test_a_refund_of_only_an_amount_takes_the_vat_of_the_order(): void
+    {
+        WC_Tax::$ratePercentages = [1 => '21.0000%'];
+        $order = $this->makeOrder([
+            'billing_country' => 'DE',
+            'total' => '131.46',
+            'total_tax' => '22.82',
+            'items' => [
+                $this->charge(WC_Order_Item_Product::class, 40, 'Shirt', '97.94', '20.57', [1 => '20.57'], 2),
+                $this->charge(WC_Order_Item_Shipping::class, 41, 'DHL', '10.70', '2.25', [1 => '2.25']),
+            ],
+        ]);
+
+        $invoice = (new OrderMapper())->toRefundInvoiceRequest($order, $this->makeRefund([
+            'total' => '-131.46', 'total_tax' => '0.00', 'items' => [],
+        ]), null);
+
+        self::assertCount(1, $invoice->lines);
+        self::assertSame('21.00', $invoice->lines[0]->vatRate);
+        self::assertSame('-108.64', $invoice->lines[0]->netAmount->value);
+        self::assertSame('-22.82', $invoice->lines[0]->vatAmount->value);
+        self::assertSame('-131.46', $invoice->lines[0]->grossAmount->value);
+        self::assertSame('-108.64', $invoice->netAmount->value);
+        self::assertSame('-22.82', $invoice->vatAmount->value);
+        self::assertSame('-131.46', $invoice->grossAmount->value);
+    }
+
+    public function test_a_partial_amount_refund_is_spread_over_the_vat_rates_of_the_order(): void
+    {
+        WC_Tax::$ratePercentages = [1 => '21.0000%', 2 => '9.0000%'];
+        $order = $this->makeOrder([
+            'total' => '230.00',
+            'total_tax' => '30.00',
+            'items' => [
+                $this->charge(WC_Order_Item_Product::class, 50, 'Lamp', '100.00', '21.00', [1 => '21.00'], 1),
+                $this->charge(WC_Order_Item_Product::class, 51, 'Boek', '100.00', '9.00', [2 => '9.00'], 1),
+            ],
+        ]);
+
+        $invoice = (new OrderMapper())->toRefundInvoiceRequest($order, $this->makeRefund([
+            'total' => '-115.00', 'total_tax' => '0', 'items' => [], 'reason' => 'Coulance',
+        ]), null);
+
+        $byRate = [];
+        foreach ($invoice->lines as $line) {
+            $byRate[$line->vatRate] = [$line->netAmount->value, $line->vatAmount->value, $line->grossAmount->value];
+            self::assertSame('Coulance', $line->description);
+        }
+        self::assertSame(['-50.00', '-10.50', '-60.50'], $byRate['21.00']);
+        self::assertSame(['-50.00', '-4.50', '-54.50'], $byRate['9.00']);
+        self::assertSame('-100.00', $invoice->netAmount->value);
+        self::assertSame('-15.00', $invoice->vatAmount->value);
+        self::assertSame('-115.00', $invoice->grossAmount->value);
+    }
+
+    public function test_an_amount_refund_of_an_order_without_vat_stays_a_single_line(): void
+    {
+        $order = $this->makeOrder([
+            'total' => '50.00',
+            'total_tax' => '0.00',
+            'items' => [$this->charge(WC_Order_Item_Product::class, 60, 'Export', '50.00', '0.00', [], 1)],
+        ]);
+
+        $invoice = (new OrderMapper())->toRefundInvoiceRequest($order, $this->makeRefund([
+            'total' => '-50.00', 'total_tax' => '0', 'items' => [],
+        ]), null);
+
+        self::assertCount(1, $invoice->lines);
+        self::assertSame('0.00', $invoice->lines[0]->vatRate);
+        self::assertSame('-50.00', $invoice->lines[0]->netAmount->value);
+    }
+
     public function test_shipping_and_fees_become_lines_and_free_shipping_lines_are_left_out(): void
     {
         WC_Tax::$ratePercentages = [7 => '12.0000%'];

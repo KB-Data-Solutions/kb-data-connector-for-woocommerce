@@ -591,3 +591,15 @@ msgstr ""
 #: src/Setup/WizardPage.php
 msgid "Install new versions of the connector automatically"
 msgstr ""
+
+#. translators: %d: refund ID
+#: src/Sync/RefundVatCorrection.php:66
+#, php-format
+msgid "Minox Connector: the credit note for refund %d is sent again, now with the VAT of the order."
+msgstr ""
+
+#. translators: %d: refund ID
+#: src/Sync/RefundVatCorrection.php:88
+#, php-format
+msgid "Minox Connector: the credit note for refund %d is already booked or resolved in KB Data, so it was left unchanged."
+msgstr ""
