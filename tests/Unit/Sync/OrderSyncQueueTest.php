@@ -15,6 +15,7 @@ use KBDataSolutions\Sdk\Exception\ValidationException;
 use MinoxWooCommerce\Sync\IntegrationSettings;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
+use MinoxWooCommerce\Sync\RefundVatCorrection;
 use MinoxWooCommerce\Sync\SyncOutcome;
 use MinoxWooCommerce\Tests\Fakes\FakeOrder;
 use MinoxWooCommerce\Tests\Fakes\FakeRefund;
@@ -186,6 +187,36 @@ final class OrderSyncQueueTest extends TestCase
         $order->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_FAILED;
         $this->queue()->processRefund(10, 20);
         self::assertSame(OrderSyncQueue::STATUS_FAILED, $refund->meta[OrderSyncQueue::META_STATUS]);
+    }
+
+    public function test_a_resent_credit_note_that_was_already_booked_keeps_its_earlier_version(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[OrderSyncService::META_INVOICE_ID] = 'inv-order';
+        $refund = $this->stored(new FakeRefund(20, 10));
+        $refund->meta[RefundVatCorrection::META_PREVIOUS_INVOICE_ID] = 'inv-old';
+        $refund->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->orders->expects('syncOrderRefund')->andReturn(SyncOutcome::fromException(new ConflictException('changed', 'INVOICE_ALREADY_SUBMITTED'), 'Refund 20'));
+
+        $this->queue()->processRefund(10, 20);
+
+        self::assertSame('inv-old', $refund->meta[OrderSyncService::META_INVOICE_ID]);
+        self::assertArrayNotHasKey(RefundVatCorrection::META_PREVIOUS_INVOICE_ID, $refund->meta);
+        self::assertArrayNotHasKey(OrderSyncQueue::META_STATUS, $refund->meta);
+    }
+
+    public function test_a_changed_refund_without_an_earlier_version_is_parked(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[OrderSyncService::META_INVOICE_ID] = 'inv-order';
+        $refund = $this->stored(new FakeRefund(20, 10));
+        $refund->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->orders->expects('syncOrderRefund')->andReturn(SyncOutcome::fromException(new ConflictException('changed', 'INVOICE_ALREADY_SUBMITTED'), 'Refund 20'));
+
+        $this->queue()->processRefund(10, 20);
+
+        self::assertSame(OrderSyncQueue::STATUS_FAILED, $refund->meta[OrderSyncQueue::META_STATUS]);
+        self::assertArrayNotHasKey(OrderSyncService::META_INVOICE_ID, $refund->meta);
     }
 
     public function test_reconcile_requeues_owed_orders_and_only_looks_back_to_go_live(): void

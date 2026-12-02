@@ -47,15 +47,20 @@ final class OrderMapper
 
     public function toRefundInvoiceRequest(WC_Order $order, WC_Order_Refund $refund, ?DocumentUpload $document, ?string $invoiceNumber = null): CreateInvoiceRequest
     {
+        $lines = self::takesVatFromOrder($order, $refund) ? $this->linesSpreadOverOrderVat($order, $refund) : [];
+        $vatAmount = $lines !== []
+            ? array_sum(array_map(static fn (InvoiceLine $line): float => (float) $line->vatAmount->value, $lines))
+            : (float) $refund->get_total_tax();
+
         return new CreateInvoiceRequest(
             externalInvoiceId: 'wc-order-'.$order->get_id().'-refund-'.$refund->get_id(),
             invoiceDate: new DateTimeImmutable($refund->get_date_created()?->format('Y-m-d H:i:s') ?? 'now'),
             currency: Currency::Eur,
             destinationCountry: strtoupper($order->get_billing_country()),
-            netAmount: $this->amount((float) $refund->get_total() - (float) $refund->get_total_tax()),
-            vatAmount: $this->amount((float) $refund->get_total_tax()),
+            netAmount: $this->amount((float) $refund->get_total() - $vatAmount),
+            vatAmount: $this->amount($vatAmount),
             grossAmount: $this->amount((float) $refund->get_total()),
-            lines: $this->refundLines($refund),
+            lines: $lines !== [] ? $lines : $this->refundLines($order, $refund),
             debtor: $this->toDebtorRequest($order),
             externalOrderId: (string) $order->get_order_number(),
             document: $document,
@@ -94,11 +99,81 @@ final class OrderMapper
         return $this->linesFor($order->get_items(self::ITEM_TYPES), $this->ratePercents($order));
     }
 
-    /** @return list<InvoiceLine> */
-    private function refundLines(WC_Order_Refund $refund): array
+    public static function takesVatFromOrder(WC_Order $order, WC_Order_Refund $refund): bool
     {
-        $parent = function_exists('wc_get_order') && $refund->get_parent_id() > 0 ? wc_get_order($refund->get_parent_id()) : false;
-        $rates = $this->ratePercents($refund) + ($parent instanceof WC_Order ? $this->ratePercents($parent) : []);
+        return $refund->get_items(self::ITEM_TYPES) === []
+            && round((float) $refund->get_total_tax(), 2) === 0.0
+            && round((float) $refund->get_total(), 2) !== 0.0
+            && round((float) $order->get_total_tax(), 2) !== 0.0
+            && round((float) $order->get_total(), 2) > 0.0;
+    }
+
+    /** @return list<InvoiceLine> */
+    private function linesSpreadOverOrderVat(WC_Order $order, WC_Order_Refund $refund): array
+    {
+        $perRate = [];
+
+        foreach ($this->invoiceLines($order) as $line) {
+            $rate = (string) $line->vatRate;
+            $perRate[$rate] = [
+                'net' => round(($perRate[$rate]['net'] ?? 0.0) + (float) $line->netAmount->value, 2),
+                'vat' => round(($perRate[$rate]['vat'] ?? 0.0) + (float) $line->vatAmount->value, 2),
+            ];
+        }
+
+        $perRate = array_filter($perRate, static fn (array $amounts): bool => round($amounts['net'] + $amounts['vat'], 2) !== 0.0);
+        $orderGross = round(array_sum(array_map(static fn (array $amounts): float => $amounts['net'] + $amounts['vat'], $perRate)), 2);
+        $refundGross = round((float) $refund->get_total(), 2);
+
+        if ($perRate === [] || $orderGross <= 0.0) {
+            return [];
+        }
+
+        $fullRefund = abs(abs($refundGross) - $orderGross) < 0.005;
+        $description = $refund->get_reason() ?: 'Terugbetaling';
+        $lastRate = array_key_last($perRate);
+        $allocated = 0.0;
+        $lines = [];
+
+        foreach ($perRate as $rate => $amounts) {
+            $rate = (string) $rate;
+
+            if ($fullRefund) {
+                $net = -$amounts['net'];
+                $vat = -$amounts['vat'];
+            } else {
+                $gross = $rate === (string) $lastRate
+                    ? round($refundGross - $allocated, 2)
+                    : round(($amounts['net'] + $amounts['vat']) * $refundGross / $orderGross, 2);
+                $allocated = round($allocated + $gross, 2);
+                $vat = round($gross * (float) $rate / (100 + (float) $rate), 2);
+                $net = round($gross - $vat, 2);
+            }
+
+            if (round($net + $vat, 2) === 0.0) {
+                continue;
+            }
+
+            $lines[] = new InvoiceLine(
+                externalId: null,
+                description: $description,
+                sku: null,
+                quantity: '1',
+                unitPrice: $this->amount($net),
+                netAmount: $this->amount($net),
+                vatAmount: $this->amount($vat),
+                grossAmount: $this->amount($net + $vat),
+                vatRate: $rate,
+            );
+        }
+
+        return $lines;
+    }
+
+    /** @return list<InvoiceLine> */
+    private function refundLines(WC_Order $order, WC_Order_Refund $refund): array
+    {
+        $rates = $this->ratePercents($refund) + $this->ratePercents($order);
         $lines = $this->linesFor($refund->get_items(self::ITEM_TYPES), $rates);
 
         if ($lines !== []) {

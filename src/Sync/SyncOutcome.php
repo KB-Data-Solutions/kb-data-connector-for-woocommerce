@@ -23,6 +23,7 @@ final readonly class SyncOutcome
         public ?string $message = null,
         public bool $retryable = false,
         public ?int $retryAfterSeconds = null,
+        public ?string $errorCode = null,
     ) {
     }
 
@@ -59,7 +60,7 @@ final readonly class SyncOutcome
             $exception instanceof RateLimitException => self::failed($message, $exception->retryAfterSeconds()),
             $exception instanceof ConflictException => str_ends_with((string) $exception->errorCode(), '_IN_PROGRESS')
                 ? self::failed($message)
-                : self::rejected($message),
+                : new self(self::FAILED, $message, false, null, $exception->errorCode()),
             $exception instanceof ValidationException, $exception instanceof MappingException => self::rejected($message),
             $exception instanceof SdkException => self::failed($message),
             default => self::rejected($message),
@@ -69,6 +70,11 @@ final readonly class SyncOutcome
     public function isBooked(): bool
     {
         return $this->status === self::SYNCED || $this->status === self::ALREADY_SYNCED;
+    }
+
+    public function isAlreadySubmitted(): bool
+    {
+        return $this->errorCode === 'INVOICE_ALREADY_SUBMITTED';
     }
 
     public function isFailed(): bool
