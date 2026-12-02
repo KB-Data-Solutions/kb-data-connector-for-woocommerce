@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.14.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.14.0...v0.14.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* find a new release right away when WordPress checks for updates again ([7277ff2](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/7277ff2daf472a40f524af2f28ce2d5824564702))
+* find a new release right away when WordPress checks for updates again ([3786532](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/3786532517391f82c490be846c9fd6a413e370b9))
+* leave automatic updates to the WordPress setting ([32370d0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/32370d0eb926745c0be61bd3c47710faeb06ce19))
+* leave automatic updates to the WordPress setting ([6d9b1e7](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/6d9b1e74eec660594d164605d32f0d3ba3f6071c))
+
 ## [0.14.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.13.1...v0.14.0) (2026-12-02)
 
 
