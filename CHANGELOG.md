@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.14.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.13.1...v0.14.0) (2026-12-02)
+
+
+### Features
+
+* leave orders with a total of 0 out of Minox when the settings say so ([bd00110](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/bd00110d500343589dbd4def2a9a8ca994fb9996))
+* send a corrected order to Minox again and explain why an order was refused ([3f9081a](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/3f9081a874762a2af707716e78ace302bd74119c))
+* send a corrected order to Minox again and explain why an order was refused ([bd00110](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/bd00110d500343589dbd4def2a9a8ca994fb9996))
+
+
+### Bug Fixes
+
+* use the full width of the screen for the settings page ([bd00110](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/bd00110d500343589dbd4def2a9a8ca994fb9996))
+
 ## [0.13.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.13.0...v0.13.1) (2026-12-02)
 
 
