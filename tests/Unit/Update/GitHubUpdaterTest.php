@@ -83,6 +83,26 @@ final class GitHubUpdaterTest extends TestCase
         self::assertSame(1, $this->requests);
     }
 
+    public function test_check_again_in_wordpress_finds_a_new_release_right_away(): void
+    {
+        Functions\when('delete_site_transient')->alias(function (string $key): bool {
+            unset($this->transients[$key]);
+
+            return true;
+        });
+        $this->response = [200, $this->release('v0.12.2')];
+        $updater = $this->updater();
+        $updater->checkForUpdate(false, [], self::PLUGIN);
+
+        $this->response = [200, $this->release('v0.12.3')];
+        GitHubUpdater::forgetLatestRelease();
+        $update = $updater->checkForUpdate(false, [], self::PLUGIN);
+
+        self::assertSame(2, $this->requests);
+        self::assertIsArray($update);
+        self::assertSame('0.12.3', $update['version']);
+    }
+
     public function test_a_failed_check_offers_nothing_and_is_not_retried_immediately(): void
     {
         $this->response = [500, ''];

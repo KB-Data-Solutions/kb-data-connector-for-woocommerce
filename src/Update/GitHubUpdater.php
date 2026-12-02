@@ -25,6 +25,12 @@ final class GitHubUpdater
 
         add_filter('update_plugins_github.com', [$updater, 'checkForUpdate'], 10, 3);
         add_filter('upgrader_source_selection', [$updater, 'keepPluginDirectory'], 10, 4);
+        add_action('delete_site_transient_update_plugins', [self::class, 'forgetLatestRelease']);
+    }
+
+    public static function forgetLatestRelease(): void
+    {
+        delete_site_transient(self::CACHE_KEY);
     }
 
     /**
