@@ -669,3 +669,218 @@ msgstr ""
 #: src/Setup/WizardPage.php
 msgid "Go to the plugins page"
 msgstr ""
+
+#: src/Setup/SettingsOverview.php:14
+msgid "Connection needs attention"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:16
+msgid "Last connection successful"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:17
+msgid "Not confirmed yet"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:21
+msgid "Your connection at a glance"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:24
+msgid "Action needed"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:25
+msgid "Recorded status"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:27
+msgid "Connection with KB Data"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:32
+#, php-format
+msgid "Last success: %s"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:36
+msgid "Check connection details"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:38 src/Setup/WizardPage.php:307
+msgid "Order delivery"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:39
+#, php-format
+msgid "%d waiting to be sent"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:40
+#, php-format
+msgid "%d need attention"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:42
+msgid "View delivery details"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:46
+msgid "Synchronisation needs attention"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:48
+msgid "Previously sent to KB Data"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:49
+msgid "No synchronisation recorded yet"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:51
+msgid "Review and try again"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:52
+msgid "Manage payment methods"
+msgstr ""
+
+#: src/Setup/SettingsOverview.php:53
+msgid ""
+"This is the delivery status known to this shop. Check the KB Data portal for "
+"the booking status in Minox."
+msgstr ""
+
+#: src/Setup/VatNumberSourceSettings.php:18
+msgid ""
+"Selling to consumers only? No action needed. For B2B sales within the EU, "
+"the order must contain a VAT number. Recognising a field is no proof that "
+"the number is valid."
+msgstr ""
+
+#: src/Setup/VatNumberSourceSettings.php:25
+msgid ""
+"Known order fields are read automatically. No manual field setting is needed."
+msgstr ""
+
+#: src/Setup/VatNumberSourceSettings.php:36
+msgid "Use a different VAT number field"
+msgstr ""
+
+#: src/Setup/VatNumberSourceSettings.php:40
+msgid ""
+"Leave empty for automatic detection. Only enter the technical order field "
+"name, never a VAT number or key."
+msgstr ""
+
+#: src/Setup/VatNumberSourceSettings.php:42
+msgid ""
+"The connector does not change amounts or VAT rates in WooCommerce. "
+"Conflicting VAT numbers stop delivery until the correct source is selected."
+msgstr ""
+
+#: src/Setup/WizardPage.php:238
+msgid "The configured API address is not allowed. Contact your administrator."
+msgstr ""
+
+#: src/Setup/WizardPage.php:250
+msgid "Automatic delivery"
+msgstr ""
+
+#: src/Setup/WizardPage.php:251
+msgid "Choose what this shop sends to Minox. Changes take effect after saving."
+msgstr ""
+
+#: src/Setup/WizardPage.php:265
+msgid "The PDF is attached to the booking in Minox."
+msgstr ""
+
+#: src/Setup/WizardPage.php:284
+msgid "Advanced connection settings"
+msgstr ""
+
+#: src/Setup/WizardPage.php:285
+msgid ""
+"Only change these details when reconnecting or following advice from "
+"support. Leave empty fields unchanged to keep the saved credentials."
+msgstr ""
+
+#: src/Setup/WizardPage.php:293
+msgid "Your changes are only applied after saving."
+msgstr ""
+
+#: src/Setup/WizardPage.php:297
+msgid "Delivery and maintenance"
+msgstr ""
+
+#: src/Setup/WizardPage.php:320
+#, php-format
+msgid ""
+"KB Data refuses the connection: %s. Check the saved credentials under "
+"Advanced connection settings. Orders are kept for delivery when the "
+"connection works again."
+msgstr ""
+
+#: src/Setup/WizardPage.php:337
+msgid "No local delivery issues are recorded."
+msgstr ""
+
+#: src/Setup/WizardPage.php:374
+msgid ""
+"Payment methods are sent automatically when they change. Manage their ledger "
+"accounts in the KB Data portal."
+msgstr ""
+
+#: src/Setup/WizardPage.php:378
+msgid "Synchronise again"
+msgstr ""
+
+#: src/Setup/WizardPage.php:386
+msgid "Older orders"
+msgstr ""
+
+#: src/Setup/WizardPage.php:414
+msgid "Open the KB Data portal"
+msgstr ""
+
+#: src/Setup/WizardPage.php:546
+msgid "Set up automatic delivery"
+msgstr ""
+
+#: src/Setup/WizardPage.php:556
+msgid "Send orders to Minox when"
+msgstr ""
+
+#: src/Setup/WizardPage.php:557
+msgid ""
+"The selected WooCommerce order status starts delivery to KB Data. This does "
+"not send an email to your customer or confirm that payment was received."
+msgstr ""
+
+#: src/Setup/WizardPage.php:560
+msgid "Processing or completed"
+msgstr ""
+
+#: src/Setup/WizardPage.php:563
+msgid "Completed only"
+msgstr ""
+
+#: src/Setup/WizardPage.php:631
+msgid "Include zero-total orders"
+msgstr ""
+
+#: src/Setup/WizardPage.php:632
+msgid "For example, an order with a 100% discount."
+msgstr ""
+
+#: src/Setup/WizardPage.php:721
+#, php-format
+msgid ""
+"No supported invoice PDF plugin was found. Install %s to attach PDF invoices "
+"automatically. Orders are still sent without a PDF attachment."
+msgstr ""
+
+#: src/Setup/WizardPage.php:726
+#, php-format
+msgid "Using another invoice plugin? %s so we can help."
+msgstr ""

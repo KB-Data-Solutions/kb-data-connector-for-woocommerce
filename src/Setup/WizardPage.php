@@ -231,38 +231,45 @@ final class WizardPage
                 .esc_html__('Settings saved.', 'kb-data-connector-for-woocommerce').'</p></div>';
         }
 
+        $queue = new OrderSyncQueue($integration);
+        $counts = $queue->counts();
+        $authError = ConnectionHealth::authError();
+        if (Integration::hasUnsafeBaseUriOverride()) {
+            $authError = __('The configured API address is not allowed. Contact your administrator.', 'kb-data-connector-for-woocommerce');
+        }
+        echo SettingsOverview::render(
+            waiting: $counts['waiting'],
+            failed: $counts['failed'],
+            lastSuccess: ConnectionHealth::lastSuccessAt(),
+            authError: $authError,
+            paymentError: PaymentMethodSyncService::lastError() !== null || ($_GET['payment_methods'] ?? '') === 'failed',
+            paymentSynced: PaymentMethodSyncService::hasSynced(),
+        );
+
         echo '<div class="minox-wc-columns">';
-        echo '<div class="minox-wc-card">';
-        echo '<h2>'.esc_html__('Settings', 'kb-data-connector-for-woocommerce').'</h2>';
-        echo '<p>'.esc_html__('The connection with Minox is active. You can change the settings below.', 'kb-data-connector-for-woocommerce').'</p>';
+        echo '<section class="minox-wc-card" aria-labelledby="minox-wc-settings-title">';
+        echo '<h2 id="minox-wc-settings-title">'.esc_html__('Automatic delivery', 'kb-data-connector-for-woocommerce').'</h2>';
+        echo '<p class="minox-wc-section-intro">'.esc_html__('Choose what this shop sends to Minox. Changes take effect after saving.', 'kb-data-connector-for-woocommerce').'</p>';
 
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
         wp_nonce_field(self::SETTINGS_NONCE_ACTION);
         echo '<input type="hidden" name="action" value="minox_wc_settings_save">';
 
-        echo CredentialField::render('client_id', __('Client ID', 'kb-data-connector-for-woocommerce'), (string) $integration->get_option('client_id'), true);
-        echo CredentialField::render('client_secret', __('Client Secret', 'kb-data-connector-for-woocommerce'), (string) $integration->get_option('client_secret'), false, 'password');
+        self::renderTriggerField($integration);
 
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Send the invoice when', 'kb-data-connector-for-woocommerce').'</label>';
-        echo '<p><label><input type="radio" name="sync_trigger_status" value="processing" '
-            .checked($integration->syncTriggerStatus(), 'processing', false).'> '
-            .esc_html__('Processing (payment received), recommended', 'kb-data-connector-for-woocommerce').'</label></p>';
-        echo '<p><label><input type="radio" name="sync_trigger_status" value="completed" '
-            .checked($integration->syncTriggerStatus(), 'completed', false).'> '
-            .esc_html__('Completed (shipped/picked up)', 'kb-data-connector-for-woocommerce').'</label></p>';
-        echo '</div>';
-
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Attach invoice PDF', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<div class="minox-wc-field">';
 
         if (InvoicePdfResolver::isAvailable()) {
-            echo '<p><label><input type="checkbox" name="attach_pdf_invoice" value="yes" '
+            echo '<label class="minox-wc-checkbox"><input type="checkbox" name="attach_pdf_invoice" value="yes" '
                 .checked($integration->attachPdfInvoice(), true, false).'> '
-                .esc_html__('Attach the invoice PDF to the booking in Minox', 'kb-data-connector-for-woocommerce').'</label></p>';
+                .'<span>'.esc_html__('Attach invoice PDF', 'kb-data-connector-for-woocommerce').'</span></label>';
+            echo '<p class="minox-wc-help">'.esc_html__('The PDF is attached to the booking in Minox.', 'kb-data-connector-for-woocommerce').'</p>';
 
             if ($integration->attachPdfInvoice() && $integration->syncRefunds()) {
                 self::renderCreditNotePluginMissingNotice();
             }
         } else {
+            echo '<h3>'.esc_html__('Attach invoice PDF', 'kb-data-connector-for-woocommerce').'</h3>';
             echo '<input type="hidden" name="attach_pdf_invoice" value="no">';
             self::renderPdfPluginMissingNotice();
         }
@@ -271,35 +278,33 @@ final class WizardPage
 
         self::renderSyncRefundsField($integration);
         self::renderSyncZeroOrdersField($integration);
-        self::renderAutoUpdateStatus();
-
         echo TaxRoundingNotice::render();
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
 
-        self::submitButton(__('Save settings', 'kb-data-connector-for-woocommerce'));
-        echo '</form>';
-        echo '</div>';
-
-        echo '<div class="minox-wc-card">';
-        echo '<h2>'.esc_html__('Status', 'kb-data-connector-for-woocommerce').'</h2>';
-        self::renderSyncHealth();
-        self::renderPaymentMethodSync();
-        self::renderImportStatus();
-
+        echo '<details id="minox-wc-advanced" class="minox-wc-disclosure"'.($authError !== null ? ' open' : '').'>';
+        echo '<summary>'.esc_html__('Advanced connection settings', 'kb-data-connector-for-woocommerce').'</summary>';
+        echo '<div class="minox-wc-disclosure-body"><p class="minox-wc-help">'.esc_html__('Only change these details when reconnecting or following advice from support. Leave empty fields unchanged to keep the saved credentials.', 'kb-data-connector-for-woocommerce').'</p>';
+        echo CredentialField::render('client_id', __('Client ID', 'kb-data-connector-for-woocommerce'), (string) $integration->get_option('client_id'), true);
+        echo CredentialField::render('client_secret', __('Client Secret', 'kb-data-connector-for-woocommerce'), (string) $integration->get_option('client_secret'), false, 'password');
+        self::renderAutoUpdateStatus();
         echo '<p><a href="'.esc_url(self::url(1)).'">'
             .esc_html__('Set up the connection again (wizard)', 'kb-data-connector-for-woocommerce').'</a></p>';
-        echo '</div>';
-        echo '</div>';
+        echo '</div></details>';
+
+        echo '<div class="minox-wc-save-bar"><span class="minox-wc-help">'.esc_html__('Your changes are only applied after saving.', 'kb-data-connector-for-woocommerce').'</span>';
+        self::submitButton(__('Save settings', 'kb-data-connector-for-woocommerce'));
+        echo '</div></form></section>';
+
+        echo '<aside class="minox-wc-support-column" aria-label="'.esc_attr__('Delivery and maintenance', 'kb-data-connector-for-woocommerce').'">';
+        self::renderSyncHealth($queue, $counts['waiting'] + $counts['failed'] > 0, $authError);
+        self::renderPaymentMethodSync();
+        self::renderImportStatus();
+        echo '</aside></div>';
     }
 
-    private static function renderSyncHealth(): void
+    private static function renderSyncHealth(OrderSyncQueue $queue, bool $hasQueuedOrders, ?string $authError): void
     {
-        $queue = new OrderSyncQueue(Integration::instance());
-        $counts = $queue->counts();
-        $authError = ConnectionHealth::authError();
-        $lastSuccess = ConnectionHealth::lastSuccessAt();
-
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Connection and delivery', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<section id="minox-wc-delivery" class="minox-wc-card"><h2>'.esc_html__('Order delivery', 'kb-data-connector-for-woocommerce').'</h2>';
 
         if (isset($_GET['sync_retry'])) {
             echo '<div class="notice notice-success inline"><p>'.esc_html(sprintf(
@@ -312,29 +317,14 @@ final class WizardPage
         if ($authError !== null) {
             echo '<div class="notice notice-error inline"><p>'.esc_html(sprintf(
                 /* translators: %s: error message from KB Data */
-                __('KB Data refuses the connection: %s. Check the client ID and secret above (and that they belong to this environment). Orders are kept and sent as soon as the connection works.', 'kb-data-connector-for-woocommerce'),
+                __('KB Data refuses the connection: %s. Check the saved credentials under Advanced connection settings. Orders are kept for delivery when the connection works again.', 'kb-data-connector-for-woocommerce'),
                 $authError,
             )).'</p></div>';
         }
 
-        echo '<p>'.esc_html($lastSuccess !== null
-            ? sprintf(
-                /* translators: %s: date and time */
-                __('Last successful connection with KB Data: %s.', 'kb-data-connector-for-woocommerce'),
-                wp_date('d-m-Y H:i', $lastSuccess),
-            )
-            : __('No successful connection with KB Data recorded yet.', 'kb-data-connector-for-woocommerce')).'</p>';
-
-        echo '<p>'.esc_html(sprintf(
-            /* translators: 1: number of waiting orders, 2: number of orders that need attention */
-            __('Waiting to be sent: %1$d. Needs attention: %2$d.', 'kb-data-connector-for-woocommerce'),
-            $counts['waiting'],
-            $counts['failed'],
-        )).'</p>';
-
         $problems = $queue->problemOrders();
         if ($problems !== []) {
-            echo '<ul>';
+            echo '<ul class="minox-wc-problem-orders">';
             foreach ($problems as $order) {
                 echo '<li><a href="'.esc_url($order->get_edit_order_url()).'">'.esc_html('#'.$order->get_order_number()).'</a> — '
                     .esc_html($order->get_meta(OrderSyncQueue::META_STATUS) === OrderSyncQueue::STATUS_FAILED
@@ -343,11 +333,13 @@ final class WizardPage
                     .': '.esc_html((string) $order->get_meta(OrderSyncQueue::META_ERROR)).'</li>';
             }
             echo '</ul>';
+        } elseif ($authError === null && !$hasQueuedOrders) {
+            echo '<p>'.esc_html__('No local delivery issues are recorded.', 'kb-data-connector-for-woocommerce').'</p>';
         }
 
-        echo '<p>'.esc_html__('Failed deliveries are retried automatically, with growing intervals. Every hour the connector also checks whether any orders were missed.', 'kb-data-connector-for-woocommerce').'</p>';
+        echo '<p class="minox-wc-help">'.esc_html__('Failed deliveries are retried automatically, with growing intervals. Every hour the connector also checks whether any orders were missed.', 'kb-data-connector-for-woocommerce').'</p>';
 
-        if ($counts['waiting'] + $counts['failed'] > 0) {
+        if ($hasQueuedOrders) {
             echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
             wp_nonce_field(SyncStatusNotices::RETRY_NONCE_ACTION);
             echo '<input type="hidden" name="action" value="minox_wc_retry_sync">';
@@ -355,12 +347,12 @@ final class WizardPage
             echo '</form>';
         }
 
-        echo '</div>';
+        echo '</section>';
     }
 
     private static function renderPaymentMethodSync(): void
     {
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Payment methods', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<section id="minox-wc-payment-methods" class="minox-wc-card"><h2>'.esc_html__('Payment methods', 'kb-data-connector-for-woocommerce').'</h2>';
 
         $result = isset($_GET['payment_methods']) ? sanitize_key((string) $_GET['payment_methods']) : '';
 
@@ -379,19 +371,19 @@ final class WizardPage
             echo '<div class="notice notice-warning inline"><p>'.esc_html($error).'</p></div>';
         }
 
-        echo '<p>'.esc_html__('Payment methods are sent automatically when they change. Use this button to send them right away, for example after adding a new payment method.', 'kb-data-connector-for-woocommerce').'</p>';
+        echo '<p class="minox-wc-help">'.esc_html__('Payment methods are sent automatically when they change. Manage their ledger accounts in the KB Data portal.', 'kb-data-connector-for-woocommerce').'</p>';
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
         wp_nonce_field(self::PAYMENT_METHODS_NONCE_ACTION);
         echo '<input type="hidden" name="action" value="minox_wc_sync_payment_methods">';
-        echo '<p><button type="submit" class="button">'.esc_html__('Send payment methods now', 'kb-data-connector-for-woocommerce').'</button></p>';
-        echo '</form></div>';
+        echo '<p><button type="submit" class="button">'.esc_html__('Synchronise again', 'kb-data-connector-for-woocommerce').'</button></p>';
+        echo '</form></section>';
     }
 
     private static function renderImportStatus(): void
     {
         ImportJobService::pollSoon();
 
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Import orders', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<section class="minox-wc-card"><h2>'.esc_html__('Older orders', 'kb-data-connector-for-woocommerce').'</h2>';
 
         $state = ImportJobService::currentState();
         $last = get_option(ImportJobService::LAST_RESULT_OPTION);
@@ -417,7 +409,22 @@ final class WizardPage
         }
 
         echo '<p>'.esc_html__('Older orders are imported on request in the KB Data portal (Webshop connections → Import orders). The shop then processes the import in the background; failed orders get an order note.', 'kb-data-connector-for-woocommerce').'</p>';
-        echo '</div>';
+        if (($portalUrl = self::portalUrl()) !== null) {
+            echo '<p><a class="button" href="'.esc_url($portalUrl).'" target="_blank" rel="noopener noreferrer">'
+                .esc_html__('Open the KB Data portal', 'kb-data-connector-for-woocommerce').'</a></p>';
+        }
+        echo '</section>';
+    }
+
+    private static function portalUrl(): ?string
+    {
+        $uri = Integration::baseUri();
+        $parts = $uri !== null ? parse_url($uri) : false;
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+            return null;
+        }
+
+        return $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '').'/';
     }
 
     public static function enqueueAssets(string $hook): void
@@ -547,16 +554,29 @@ final class WizardPage
     {
         $integration = Integration::instance();
 
-        echo '<h2>'.esc_html__('When should the invoice be sent?', 'kb-data-connector-for-woocommerce').'</h2>';
+        echo '<h2>'.esc_html__('Set up automatic delivery', 'kb-data-connector-for-woocommerce').'</h2>';
 
         self::formOpen(2);
+        self::renderTriggerField($integration);
+        self::renderWizardOptions($integration);
+        self::formClose();
+    }
+
+    private static function renderTriggerField(Integration $integration): void
+    {
+        echo '<fieldset class="minox-wc-field minox-wc-trigger"><legend>'.esc_html__('Send orders to Minox when', 'kb-data-connector-for-woocommerce').'</legend>';
+        echo '<p class="minox-wc-help">'.esc_html__('The selected WooCommerce order status starts delivery to KB Data. This does not send an email to your customer or confirm that payment was received.', 'kb-data-connector-for-woocommerce').'</p>';
         echo '<p><label><input type="radio" name="sync_trigger_status" value="processing" '
             .checked($integration->syncTriggerStatus(), 'processing', false).'> '
-            .esc_html__('Processing (payment received), recommended', 'kb-data-connector-for-woocommerce').'</label></p>';
+            .'<span>'.esc_html__('Processing or completed', 'kb-data-connector-for-woocommerce').'</span></label></p>';
         echo '<p><label><input type="radio" name="sync_trigger_status" value="completed" '
             .checked($integration->syncTriggerStatus(), 'completed', false).'> '
-            .esc_html__('Completed (shipped/picked up)', 'kb-data-connector-for-woocommerce').'</label></p>';
+            .'<span>'.esc_html__('Completed only', 'kb-data-connector-for-woocommerce').'</span></label></p>';
+        echo '</fieldset>';
+    }
 
+    private static function renderWizardOptions(Integration $integration): void
+    {
         if (!InvoicePdfResolver::isAvailable()) {
             self::renderPdfPluginMissingNotice();
         } else {
@@ -572,7 +592,6 @@ final class WizardPage
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
 
         self::submitButton(__('Next', 'kb-data-connector-for-woocommerce'));
-        self::formClose();
     }
 
     private static function renderStep3(): void
@@ -581,7 +600,7 @@ final class WizardPage
         echo '<div class="minox-wc-check">✓</div>';
         echo '<h2>'.esc_html__('Done!', 'kb-data-connector-for-woocommerce').'</h2>';
         echo '<p>'.esc_html__('Minox Connector is set up. You can change everything later via WooCommerce → Minox Connector.', 'kb-data-connector-for-woocommerce').'</p>';
-        echo '<p><a class="button button-primary" href="'.esc_url(admin_url('admin.php?page=wc-settings&tab=integration&section=minox_koppeling')).'">'
+        echo '<p><a class="button button-primary" href="'.esc_url(self::settingsUrl()).'">'
             .esc_html__('Go to settings', 'kb-data-connector-for-woocommerce').'</a></p>';
         echo '</div>';
     }
@@ -606,21 +625,22 @@ final class WizardPage
 
     private static function renderSyncRefundsField(Integration $integration): void
     {
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Refunds', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<div class="minox-wc-field">';
         echo '<input type="hidden" name="sync_refunds" value="no">';
-        echo '<p><label><input type="checkbox" name="sync_refunds" value="yes" '
+        echo '<label class="minox-wc-checkbox"><input type="checkbox" name="sync_refunds" value="yes" '
             .checked($integration->syncRefunds(), true, false).'> '
-            .esc_html__('Book refunds as credit notes in Minox', 'kb-data-connector-for-woocommerce').'</label></p>';
+            .'<span>'.esc_html__('Book refunds as credit notes in Minox', 'kb-data-connector-for-woocommerce').'</span></label>';
         echo '</div>';
     }
 
     private static function renderSyncZeroOrdersField(Integration $integration): void
     {
-        echo '<div class="minox-wc-field"><label>'.esc_html__('Orders of 0', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<div class="minox-wc-field">';
         echo '<input type="hidden" name="sync_zero_orders" value="no">';
-        echo '<p><label><input type="checkbox" name="sync_zero_orders" value="yes" '
+        echo '<label class="minox-wc-checkbox"><input type="checkbox" name="sync_zero_orders" value="yes" '
             .checked($integration->syncZeroOrders(), true, false).'> '
-            .esc_html__('Also send orders with a total of 0 to Minox (for example with a 100% discount), so the invoice numbering has no gaps', 'kb-data-connector-for-woocommerce').'</label></p>';
+            .'<span>'.esc_html__('Include zero-total orders', 'kb-data-connector-for-woocommerce').'</span></label>';
+        echo '<p class="minox-wc-help">'.esc_html__('For example, an order with a 100% discount.', 'kb-data-connector-for-woocommerce').'</p>';
         echo '</div>';
     }
 
@@ -709,12 +729,12 @@ final class WizardPage
                 .'</div>',
             sprintf(
                 /* translators: %s: link to the PDF Invoices & Packing Slips plugin */
-                esc_html__('No invoice PDF plugin was found on this shop. Install %s to attach a PDF invoice to the booking in Minox automatically. Without such a plugin the booking is still valid, just without an attached document.', 'kb-data-connector-for-woocommerce'),
+                esc_html__('No supported invoice PDF plugin was found. Install %s to attach PDF invoices automatically. Orders are still sent without a PDF attachment.', 'kb-data-connector-for-woocommerce'),
                 '<a href="'.esc_url('https://wordpress.org/plugins/'.InvoicePdfResolver::RECOMMENDED_PLUGIN_SLUG.'/').'" target="_blank" rel="noopener">PDF Invoices &amp; Packing Slips for WooCommerce</a>',
             ),
             sprintf(
                 /* translators: %s: contact link */
-                esc_html__('Already using another invoice plugin that we fail to recognise? %s and we are happy to take a look.', 'kb-data-connector-for-woocommerce'),
+                esc_html__('Using another invoice plugin? %s so we can help.', 'kb-data-connector-for-woocommerce'),
                 '<a href="'.esc_url('mailto:info@kbdatasolutions.nl').'">'
                     .esc_html__('Get in touch with us', 'kb-data-connector-for-woocommerce').'</a>',
             ),
