@@ -154,7 +154,7 @@ final class WizardPage
 
     private static function retryAfterCredentialChange(): void
     {
-        $changed = trim((string) ($_POST['client_id'] ?? '')) !== '' || trim((string) ($_POST['client_secret'] ?? '')) !== '';
+        $changed = self::postedCredential('client_id') !== '' || self::postedCredential('client_secret') !== '';
 
         if (!$changed) {
             return;
@@ -646,9 +646,7 @@ final class WizardPage
 
     private static function postedCredential(string $field): string
     {
-        $value = $_POST[$field] ?? '';
-
-        return is_string($value) ? trim(wp_unslash($value)) : '';
+        return CredentialField::posted($_POST, $field);
     }
 
     private static function postedSyncRefunds(): string
