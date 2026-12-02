@@ -110,16 +110,6 @@ final class GitHubUpdaterTest extends TestCase
         self::assertFalse($this->updater()->checkForUpdate(false, [], self::PLUGIN));
     }
 
-    public function test_automatic_updates_follow_the_setting_for_this_plugin_only(): void
-    {
-        $item = (object) ['plugin' => self::PLUGIN];
-
-        self::assertTrue($this->updater(true)->autoUpdate(null, $item));
-        self::assertNull($this->updater(false)->autoUpdate(null, $item));
-        self::assertFalse($this->updater(false)->autoUpdate(false, $item));
-        self::assertNull($this->updater(true)->autoUpdate(null, (object) ['plugin' => 'other/other.php']));
-    }
-
     public function test_an_update_lands_in_the_directory_the_plugin_is_installed_in(): void
     {
         $filesystem = Mockery::mock();
@@ -140,9 +130,9 @@ final class GitHubUpdaterTest extends TestCase
         self::assertSame('/tmp/upgrade/other/', $this->updater()->keepPluginDirectory('/tmp/upgrade/other/', '/tmp/upgrade', $upgrader, ['plugin' => 'other/other.php']));
     }
 
-    private function updater(bool $autoUpdate = true): GitHubUpdater
+    private function updater(): GitHubUpdater
     {
-        return new GitHubUpdater(self::PLUGIN, static fn (): bool => $autoUpdate);
+        return new GitHubUpdater(self::PLUGIN);
     }
 
     private function release(string $tag, ?string $package = null): string
