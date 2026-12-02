@@ -12,3 +12,7 @@ if (!\defined('AUTH_KEY')) {
 if (!\defined('AUTH_SALT')) {
     \define('AUTH_SALT', 'test-auth-salt-not-for-production-use');
 }
+
+if (!\defined('MinoxWooCommerce\MINOX_WC_PLUGIN_FILE')) {
+    \define('MinoxWooCommerce\MINOX_WC_PLUGIN_FILE', '/var/www/html/wp-content/plugins/kb-data-connector-for-woocommerce/kb-data-connector-for-woocommerce.php');
+}

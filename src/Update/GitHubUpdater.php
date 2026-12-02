@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace MinoxWooCommerce\Update;
 
-use Closure;
-use MinoxWooCommerce\Integration;
 use WP_Upgrader;
 
 use const MinoxWooCommerce\MINOX_WC_PLUGIN_FILE;
@@ -17,19 +15,15 @@ final class GitHubUpdater
     private const int CACHE_SECONDS = 43200;
     private const int FAILURE_CACHE_SECONDS = 3600;
 
-    /** @param Closure(): bool $autoUpdateEnabled */
-    public function __construct(
-        private readonly string $pluginFile,
-        private readonly Closure $autoUpdateEnabled,
-    ) {
+    public function __construct(private readonly string $pluginFile)
+    {
     }
 
     public static function register(): void
     {
-        $updater = new self(plugin_basename(MINOX_WC_PLUGIN_FILE), static fn (): bool => Integration::instance()->autoUpdate());
+        $updater = new self(plugin_basename(MINOX_WC_PLUGIN_FILE));
 
         add_filter('update_plugins_github.com', [$updater, 'checkForUpdate'], 10, 3);
-        add_filter('auto_update_plugin', [$updater, 'autoUpdate'], 10, 2);
         add_filter('upgrader_source_selection', [$updater, 'keepPluginDirectory'], 10, 4);
     }
 
@@ -59,15 +53,6 @@ final class GitHubUpdater
             'package' => $release['package'],
             'requires_php' => '8.3',
         ];
-    }
-
-    public function autoUpdate(?bool $update, object $item): ?bool
-    {
-        if (($item->plugin ?? null) !== $this->pluginFile) {
-            return $update;
-        }
-
-        return ($this->autoUpdateEnabled)() ? true : $update;
     }
 
     /** @param array<string, mixed> $hookExtra */

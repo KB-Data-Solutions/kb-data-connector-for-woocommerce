@@ -135,7 +135,6 @@ final class Integration extends WC_Integration implements IntegrationSettings
 
             'sync_refunds' => ['type' => 'checkbox', 'default' => 'yes'],
             'sync_zero_orders' => ['type' => 'checkbox', 'default' => 'yes'],
-            'auto_update' => ['type' => 'checkbox', 'default' => 'yes'],
             'vat_number_meta_key' => ['type' => 'text', 'default' => ''],
         ];
     }
@@ -180,11 +179,6 @@ final class Integration extends WC_Integration implements IntegrationSettings
     public function syncZeroOrders(): bool
     {
         return $this->get_option('sync_zero_orders', 'yes') === 'yes';
-    }
-
-    public function autoUpdate(): bool
-    {
-        return $this->get_option('auto_update', 'yes') === 'yes';
     }
 
     public function vatNumberMetaKey(): ?string

@@ -657,3 +657,15 @@ msgstr ""
 #: src/Setup/WizardPage.php
 msgid "Status"
 msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Automatic updates are on. You turn them off on the WordPress plugins page."
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Automatic updates are off. You turn them on on the WordPress plugins page."
+msgstr ""
+
+#: src/Setup/WizardPage.php
+msgid "Go to the plugins page"
+msgstr ""

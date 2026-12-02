@@ -650,3 +650,15 @@ msgstr "Minox Koppeling: niet naar Minox gestuurd. Het ordertotaal is € 0 en v
 #: src/Setup/WizardPage.php
 msgid "Status"
 msgstr "Status"
+
+#: src/Setup/WizardPage.php
+msgid "Automatic updates are on. You turn them off on the WordPress plugins page."
+msgstr "Automatische updates staan aan. Je zet ze uit op de pluginpagina van WordPress."
+
+#: src/Setup/WizardPage.php
+msgid "Automatic updates are off. You turn them on on the WordPress plugins page."
+msgstr "Automatische updates staan uit. Je zet ze aan op de pluginpagina van WordPress."
+
+#: src/Setup/WizardPage.php
+msgid "Go to the plugins page"
+msgstr "Naar de pluginpagina"

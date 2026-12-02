@@ -14,6 +14,7 @@ use MinoxWooCommerce\Sync\InvoicePdfResolver;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
 use MinoxWooCommerce\Sync\VatNumberResolver;
+use MinoxWooCommerce\Update\AutoUpdatePreference;
 use Throwable;
 
 final class WizardPage
@@ -97,6 +98,10 @@ final class WizardPage
 
         update_option($settingsKey, $settings);
 
+        if ($step === 2) {
+            AutoUpdatePreference::choose(self::postedAutoUpdate() === 'yes');
+        }
+
         if ($step === 1) {
             Integration::instance()->init_settings();
             self::retryAfterCredentialChange();
@@ -137,7 +142,6 @@ final class WizardPage
                 : 'no',
             'sync_refunds' => self::postedSyncRefunds(),
             'sync_zero_orders' => self::postedSyncZeroOrders(),
-            'auto_update' => self::postedAutoUpdate(),
             'vat_number_meta_key' => self::postedVatNumberMetaKey(),
         ]));
 
@@ -267,7 +271,7 @@ final class WizardPage
 
         self::renderSyncRefundsField($integration);
         self::renderSyncZeroOrdersField($integration);
-        self::renderAutoUpdateField($integration);
+        self::renderAutoUpdateStatus();
 
         echo TaxRoundingNotice::render();
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
@@ -562,6 +566,7 @@ final class WizardPage
 
         self::renderSyncRefundsField($integration);
         self::renderSyncZeroOrdersField($integration);
+        self::renderAutoUpdateField();
 
         echo TaxRoundingNotice::render();
         echo VatNumberSourceSettings::render($integration->vatNumberMetaKey(), 'vat_number_meta_key');
@@ -619,13 +624,23 @@ final class WizardPage
         echo '</div>';
     }
 
-    private static function renderAutoUpdateField(Integration $integration): void
+    private static function renderAutoUpdateField(): void
     {
         echo '<div class="minox-wc-field"><label>'.esc_html__('Updates', 'kb-data-connector-for-woocommerce').'</label>';
         echo '<input type="hidden" name="auto_update" value="no">';
         echo '<p><label><input type="checkbox" name="auto_update" value="yes" '
-            .checked($integration->autoUpdate(), true, false).'> '
+            .checked(AutoUpdatePreference::isEnabled() || !AutoUpdatePreference::wasChosen(), true, false).'> '
             .esc_html__('Install new versions of the connector automatically', 'kb-data-connector-for-woocommerce').'</label></p>';
+        echo '</div>';
+    }
+
+    private static function renderAutoUpdateStatus(): void
+    {
+        echo '<div class="minox-wc-field"><label>'.esc_html__('Updates', 'kb-data-connector-for-woocommerce').'</label>';
+        echo '<p>'.esc_html(AutoUpdatePreference::isEnabled()
+            ? __('Automatic updates are on. You turn them off on the WordPress plugins page.', 'kb-data-connector-for-woocommerce')
+            : __('Automatic updates are off. You turn them on on the WordPress plugins page.', 'kb-data-connector-for-woocommerce'))
+            .' <a href="'.esc_url(admin_url('plugins.php')).'">'.esc_html__('Go to the plugins page', 'kb-data-connector-for-woocommerce').'</a></p>';
         echo '</div>';
     }
 
