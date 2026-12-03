@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.16.1...v0.17.0) (2026-12-03)
+
+
+### Features
+
+* send the payments of orders whose payment never reached KB Data ([a2d7036](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/a2d7036c5624e897710ecb452b84869a8b3849a8))
+* send the payments of orders whose payment never reached KB Data ([6c644d7](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/6c644d795ef9530818425485b1733336c0369ec3))
+
 ## [0.16.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.16.0...v0.16.1) (2026-12-03)
 
 
