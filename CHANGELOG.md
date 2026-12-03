@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.15.0...v0.16.0) (2026-12-03)
+
+
+### Features
+
+* clear the sync status of every order to send them again ([ac54aff](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/ac54afffd7683da630dd5566d6aa172fbd5a8ebf))
+* clear the sync status of every order to send them again ([29dc426](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/29dc4260b4d248d77eaa06ea70c11438195f96c2))
+
 ## [0.15.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.14.1...v0.15.0) (2026-12-02)
 
 
