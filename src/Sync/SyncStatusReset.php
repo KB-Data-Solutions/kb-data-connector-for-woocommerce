@@ -29,6 +29,7 @@ final class SyncStatusReset
         OrderSyncQueue::REFUND_HOOK,
         PaymentSyncService::HOOK,
         ImportJobService::BATCH_HOOK,
+        MissingPaymentRecovery::HOOK,
     ];
 
     private const array TYPES = ['shop_order', 'shop_order_refund'];
@@ -52,6 +53,8 @@ final class SyncStatusReset
 
         delete_option(ImportJobService::STATE_OPTION);
         delete_option(self::RESULT_OPTION);
+        delete_option(MissingPaymentRecovery::STATE_OPTION);
+        delete_option(MissingPaymentRecovery::RESULT_OPTION);
         update_option(self::STATE_OPTION, ['started_at' => time(), 'type' => self::TYPES[0], 'page' => 1, 'cleared' => 0, 'rounds' => 0], false);
         self::scheduleBatch();
     }

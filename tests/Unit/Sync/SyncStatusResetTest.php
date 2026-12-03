@@ -7,6 +7,7 @@ namespace MinoxWooCommerce\Tests\Unit\Sync;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 use MinoxWooCommerce\Sync\ImportJobService;
+use MinoxWooCommerce\Sync\MissingPaymentRecovery;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
 use MinoxWooCommerce\Sync\PaymentSyncService;
@@ -81,7 +82,7 @@ final class SyncStatusResetTest extends TestCase
         self::assertTrue(SyncStatusReset::isRunning());
         self::assertSame(['cleared' => 0], SyncStatusReset::progress());
         self::assertArrayNotHasKey(ImportJobService::STATE_OPTION, $this->options);
-        self::assertSame([OrderSyncQueue::ORDER_HOOK, OrderSyncQueue::REFUND_HOOK, PaymentSyncService::HOOK, ImportJobService::BATCH_HOOK], $this->unscheduled);
+        self::assertSame([OrderSyncQueue::ORDER_HOOK, OrderSyncQueue::REFUND_HOOK, PaymentSyncService::HOOK, ImportJobService::BATCH_HOOK, MissingPaymentRecovery::HOOK], $this->unscheduled);
         self::assertSame([SyncStatusReset::HOOK], $this->scheduled);
     }
 

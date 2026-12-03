@@ -66,10 +66,10 @@ final class PaymentSyncService
         self::schedule($order->get_id());
     }
 
-    public static function schedule(int $orderId): void
+    public static function schedule(int $orderId, int $delay = 1): void
     {
         if (function_exists('as_schedule_single_action') && function_exists('as_has_scheduled_action') && !as_has_scheduled_action(self::HOOK, [$orderId, 0], self::GROUP)) {
-            as_schedule_single_action(time() + 1, self::HOOK, [$orderId, 0], self::GROUP);
+            as_schedule_single_action(time() + max(1, $delay), self::HOOK, [$orderId, 0], self::GROUP);
         }
     }
 
@@ -124,16 +124,42 @@ final class PaymentSyncService
             || $exception instanceof InvalidArgumentException;
     }
 
+    public static function isOwed(WC_Order $order): bool
+    {
+        return $order->get_meta(OrderSyncService::META_INVOICE_ID) !== '' && self::isUnreported($order);
+    }
+
+    private static function isUnreported(WC_Order $order): bool
+    {
+        if ($order->get_meta(self::META_PAYMENT_ID) !== '') {
+            return false;
+        }
+
+        if (self::isConfirmedCash($order)) {
+            return true;
+        }
+
+        return $order->is_paid()
+            && !in_array($order->get_payment_method(), ['bacs', 'cod', 'cheque'], true)
+            && $order->get_date_paid() !== null
+            && $order->get_transaction_id() !== '';
+    }
+
+    private static function isConfirmedCash(WC_Order $order): bool
+    {
+        $confirmed = $order->get_meta(self::META_CASH_CONFIRMED);
+
+        return $order->get_payment_method() === 'cod' && is_string($confirmed) && $confirmed !== '';
+    }
+
     public function sync(WC_Order $order, IntegrationSettings $integration): void
     {
-        $paidAt = $order->get_date_paid();
-        $cashConfirmed = $order->get_meta(self::META_CASH_CONFIRMED);
-        $manualCash = $order->get_payment_method() === 'cod' && is_string($cashConfirmed) && $cashConfirmed !== '';
-        if ($order->get_meta(self::META_PAYMENT_ID) !== ''
-            || (!$manualCash && (!$order->is_paid() || in_array($order->get_payment_method(), ['bacs', 'cod', 'cheque'], true)
-                || $paidAt === null || $order->get_transaction_id() === ''))) {
+        if (!self::isUnreported($order)) {
             return;
         }
+        $paidAt = $order->get_date_paid();
+        $cashConfirmed = $order->get_meta(self::META_CASH_CONFIRMED);
+        $manualCash = self::isConfirmedCash($order);
         if ($order->get_meta(OrderSyncService::META_INVOICE_ID) === '') {
             throw new RuntimeException('The invoice must be accepted before reporting its payment.');
         }

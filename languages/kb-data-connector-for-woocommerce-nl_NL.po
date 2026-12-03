@@ -899,3 +899,31 @@ msgstr "Minox Koppeling: KB Data heeft de betaalbevestiging niet aangenomen: %s 
 #: src/Sync/PaymentSyncService.php
 msgid "Minox Connector: the payment confirmation could not be sent yet. The connector keeps trying; the invoice was not booked again."
 msgstr "Minox Koppeling: de betaalbevestiging kon nog niet worden verstuurd. De koppeling blijft het proberen; de factuur is niet opnieuw geboekt."
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Missing payments"
+msgstr "Ontbrekende betalingen"
+
+#. translators: 1: orders checked, 2: payments planned
+#: src/Setup/PaymentRecoveryCard.php
+#, php-format
+msgid "Checking orders: %1$d checked, %2$d payments planned so far."
+msgstr "Bestellingen controleren: %1$d gecontroleerd, tot nu toe %2$d betalingen ingepland."
+
+#. translators: 1: orders checked, 2: payments planned, 3: date and time
+#: src/Setup/PaymentRecoveryCard.php
+#, php-format
+msgid "%1$d orders checked, %2$d payments planned on %3$s. They are sent in the background, about one per second."
+msgstr "%1$d bestellingen gecontroleerd, %2$d betalingen ingepland op %3$s. Ze worden op de achtergrond verstuurd, ongeveer één per seconde."
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Not every order could be checked; start again."
+msgstr "Niet elke bestelling kon worden gecontroleerd; start opnieuw."
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Sends the payment confirmation of paid orders whose invoice was sent but whose payment never was. No order or invoice is sent again, and a payment KB Data already has is not booked twice."
+msgstr "Verstuurt de betaalbevestiging van betaalde bestellingen waarvan de factuur wel is verstuurd maar de betaling niet. Er wordt geen bestelling of factuur opnieuw verstuurd, en een betaling die KB Data al heeft wordt niet dubbel geboekt."
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Send missing payments"
+msgstr "Ontbrekende betalingen versturen"

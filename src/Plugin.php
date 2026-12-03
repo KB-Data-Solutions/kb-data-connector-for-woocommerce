@@ -7,6 +7,7 @@ namespace MinoxWooCommerce;
 use MinoxWooCommerce\Setup\SyncStatusNotices;
 use MinoxWooCommerce\Setup\WizardPage;
 use MinoxWooCommerce\Sync\ImportJobService;
+use MinoxWooCommerce\Sync\MissingPaymentRecovery;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\OrderSyncService;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
@@ -37,6 +38,7 @@ final class Plugin
         ImportJobService::register();
         RefundVatCorrection::register();
         SyncStatusReset::register();
+        MissingPaymentRecovery::register();
         GitHubUpdater::register();
         AutoUpdatePreference::register();
 
