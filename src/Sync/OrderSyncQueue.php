@@ -101,16 +101,28 @@ final class OrderSyncQueue
 
     public static function handleOrder(int $orderId): void
     {
+        if (SyncStatusReset::isRunning()) {
+            return;
+        }
+
         (new self(Integration::instance()))->processOrder($orderId);
     }
 
     public static function handleRefund(int $orderId, int $refundId): void
     {
+        if (SyncStatusReset::isRunning()) {
+            return;
+        }
+
         (new self(Integration::instance()))->processRefund($orderId, $refundId);
     }
 
     public static function handleReconcile(): void
     {
+        if (SyncStatusReset::isRunning()) {
+            return;
+        }
+
         (new self(Integration::instance()))->reconcile();
     }
 

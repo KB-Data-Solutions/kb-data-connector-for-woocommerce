@@ -13,6 +13,7 @@ use MinoxWooCommerce\Sync\ImportJobService;
 use MinoxWooCommerce\Sync\InvoicePdfResolver;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
+use MinoxWooCommerce\Sync\SyncStatusReset;
 use MinoxWooCommerce\Sync\VatNumberResolver;
 use MinoxWooCommerce\Update\AutoUpdatePreference;
 use Throwable;
@@ -40,6 +41,7 @@ final class WizardPage
         add_action('admin_post_minox_wc_wizard_step', [self::class, 'handleSubmit']);
         add_action('admin_post_minox_wc_settings_save', [self::class, 'handleSettingsSave']);
         add_action('admin_post_minox_wc_sync_payment_methods', [self::class, 'handlePaymentMethodSync']);
+        add_action('admin_post_'.SyncResetCard::ACTION, [self::class, 'handleSyncReset']);
     }
 
     public static function addMenuItem(): void
@@ -185,6 +187,26 @@ final class WizardPage
         exit;
     }
 
+    public static function handleSyncReset(): void
+    {
+        check_admin_referer(SyncResetCard::NONCE_ACTION);
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(esc_html__('Access denied.', 'kb-data-connector-for-woocommerce'));
+        }
+
+        $posted = isset($_POST['confirm']) ? wp_unslash($_POST['confirm']) : null;
+
+        if (!SyncResetCard::isConfirmed($posted)) {
+            wp_safe_redirect(add_query_arg('sync_reset', 'wrong_confirmation', self::settingsUrl()).'#minox-wc-sync-reset');
+            exit;
+        }
+
+        SyncStatusReset::start();
+        wp_safe_redirect(add_query_arg('sync_reset', 'started', self::settingsUrl()).'#minox-wc-sync-reset');
+        exit;
+    }
+
     public static function render(): void
     {
         if (!current_user_can('manage_woocommerce')) {
@@ -299,6 +321,7 @@ final class WizardPage
         self::renderSyncHealth($queue, $counts['waiting'] + $counts['failed'] > 0, $authError);
         self::renderPaymentMethodSync();
         self::renderImportStatus();
+        echo SyncResetCard::render(SyncStatusReset::progress(), SyncStatusReset::lastResult(), isset($_GET['sync_reset']) ? sanitize_key((string) $_GET['sync_reset']) : '');
         echo '</aside></div>';
     }
 
@@ -434,6 +457,7 @@ final class WizardPage
         }
 
         wp_enqueue_style('minox-wc-admin', plugins_url('assets/admin.css', \MinoxWooCommerce\MINOX_WC_PLUGIN_FILE), [], \MinoxWooCommerce\MINOX_WC_VERSION);
+        wp_enqueue_script('minox-wc-admin', plugins_url('assets/admin.js', \MinoxWooCommerce\MINOX_WC_PLUGIN_FILE), [], \MinoxWooCommerce\MINOX_WC_VERSION, ['in_footer' => true, 'strategy' => 'defer']);
     }
 
     private static function renderHeader(): void

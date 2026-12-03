@@ -16,7 +16,7 @@ class OrderSyncService
     public const string META_INVOICE_ID = '_minox_invoice_id';
     public const string META_NOT_SENT = '_minox_not_sent_zero_amount';
 
-    private const string META_DEBTOR_ID = '_minox_debtor_id';
+    public const string META_DEBTOR_ID = '_minox_debtor_id';
 
     public static function register(): void
     {

@@ -9,8 +9,12 @@ if (!function_exists('__')) {
     }
 }
 
+if (!class_exists('WC_Abstract_Order', false)) {
+    abstract class WC_Abstract_Order {}
+}
+
 if (!class_exists('WC_Order', false)) {
-    class WC_Order
+    class WC_Order extends WC_Abstract_Order
     {
         public function get_id(): int
         {
@@ -154,7 +158,7 @@ if (!class_exists('WC_DateTime', false)) {
 }
 
 if (!class_exists('WC_Order_Refund', false)) {
-    class WC_Order_Refund
+    class WC_Order_Refund extends WC_Abstract_Order
     {
         public function get_id(): int
         {
