@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.1](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.16.0...v0.16.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* reuse the access token and keep retrying orders and payments ([ebff34e](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/ebff34e1ff43f306d4551d664058c119b0097d26))
+* reuse the access token and keep retrying orders and payments ([a9f1998](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/commit/a9f1998c20ff11dcdc491f5a8dabc402dba5972e))
+
 ## [0.16.0](https://github.com/KB-Data-Solutions/kb-data-connector-for-woocommerce/compare/v0.15.0...v0.16.0) (2026-12-03)
 
 
