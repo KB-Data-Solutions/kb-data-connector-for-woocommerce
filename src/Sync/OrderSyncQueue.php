@@ -488,7 +488,7 @@ final class OrderSyncQueue
     /** @param array<int, int> $args */
     private static function schedule(string $hook, array $args, int $delay): void
     {
-        if (!function_exists('as_schedule_single_action') || !function_exists('as_has_scheduled_action')) {
+        if (!function_exists('as_schedule_single_action') || !function_exists('as_get_scheduled_actions')) {
             if ($delay === 0) {
                 do_action($hook, ...$args);
             }
@@ -496,10 +496,22 @@ final class OrderSyncQueue
             return;
         }
 
-        if (as_has_scheduled_action($hook, $args, self::GROUP)) {
+        if (self::isWaiting($hook, $args)) {
             return;
         }
 
         as_schedule_single_action(time() + $delay, $hook, $args, self::GROUP);
+    }
+
+    /** @param array<int, int> $args */
+    private static function isWaiting(string $hook, array $args): bool
+    {
+        return as_get_scheduled_actions([
+            'hook' => $hook,
+            'args' => $args,
+            'group' => self::GROUP,
+            'status' => 'pending',
+            'per_page' => 1,
+        ], 'ids') !== [];
     }
 }

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace MinoxWooCommerce\Tests\Unit\Sync;
 
+use Brain\Monkey;
+use Brain\Monkey\Functions;
 use KBDataSolutions\Sdk\Client;
+use KBDataSolutions\Sdk\Exception\ConflictException;
+use KBDataSolutions\Sdk\Exception\RateLimitException;
 use KBDataSolutions\Sdk\Exception\SdkException;
 use KBDataSolutions\Sdk\Http\TransportResponse;
 use KBDataSolutions\Sdk\PaymentMethod\PaymentMethod;
@@ -15,6 +19,7 @@ use MinoxWooCommerce\Tests\Fakes\FakeAuthenticator;
 use MinoxWooCommerce\Tests\Fakes\FakeTransport;
 use Mockery;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use WC_DateTime;
 use WC_Order;
 
@@ -104,6 +109,44 @@ final class PaymentSyncServiceTest extends TestCase
         self::assertNotNull($retry);
         self::assertSame($first->body, $retry->body);
         self::assertSame($first->headers['Idempotency-Key'], $retry->headers['Idempotency-Key']);
+    }
+
+    public function test_a_passing_failure_keeps_being_retried_and_is_noted_once(): void
+    {
+        $scheduled = [];
+        Monkey\setUp();
+        Functions\when('as_schedule_single_action')->alias(static function (int $timestamp, string $hook, array $args) use (&$scheduled): int {
+            $scheduled[] = [$hook, $args, $timestamp - time()];
+
+            return 1;
+        });
+        $order = Mockery::mock(WC_Order::class);
+        $order->shouldReceive('get_id')->andReturn(42);
+        $order->shouldReceive('add_order_note')->once();
+
+        PaymentSyncService::handleFailure($order, new RateLimitException('busy', 90), 0);
+        PaymentSyncService::handleFailure($order, new RuntimeException('down'), 5);
+        PaymentSyncService::handleFailure($order, new RuntimeException('down'), 40);
+
+        self::assertSame([
+            [PaymentSyncService::HOOK, [42, 1], 90],
+            [PaymentSyncService::HOOK, [42, 6], 86400],
+            [PaymentSyncService::HOOK, [42, 41], 86400],
+        ], $scheduled);
+        Monkey\tearDown();
+    }
+
+    public function test_a_refused_payment_is_noted_and_not_retried(): void
+    {
+        Monkey\setUp();
+        Functions\expect('as_schedule_single_action')->never();
+        $order = Mockery::mock(WC_Order::class);
+        $order->shouldReceive('add_order_note')->once();
+
+        PaymentSyncService::handleFailure($order, new ConflictException('The payment differs.', 'PAYMENT_CONFLICT'), 0);
+
+        $this->addToAssertionCount(1);
+        Monkey\tearDown();
     }
 
     public function test_catalogue_uses_its_own_request_without_an_invoice(): void

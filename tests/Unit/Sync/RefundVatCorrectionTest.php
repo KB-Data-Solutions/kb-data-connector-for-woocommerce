@@ -37,6 +37,7 @@ final class RefundVatCorrectionTest extends TestCase
             return true;
         });
         Functions\when('as_has_scheduled_action')->justReturn(false);
+        Functions\when('as_get_scheduled_actions')->justReturn([]);
         Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = []): int {
             $this->scheduled[] = ['hook' => $hook, 'args' => $args];
 
