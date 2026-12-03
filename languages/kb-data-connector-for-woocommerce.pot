@@ -884,3 +884,87 @@ msgstr ""
 #, php-format
 msgid "Using another invoice plugin? %s so we can help."
 msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "RESET"
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Start over"
+msgstr ""
+
+#. translators: %s: the word to type
+#: src/Setup/SyncResetCard.php
+#, php-format
+msgid "Nothing was cleared: type %s exactly to confirm."
+msgstr ""
+
+#. translators: %d: number of orders and refunds cleared so far
+#: src/Setup/SyncResetCard.php
+#, php-format
+msgid "Clearing the sync status: %d order or refund done so far. Nothing is sent to Minox until it is finished."
+msgid_plural "Clearing the sync status: %d orders and refunds done so far. Nothing is sent to Minox until it is finished."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of orders and refunds, 2: date and time
+#: src/Setup/SyncResetCard.php
+#, php-format
+msgid "Sync status cleared for %1$d order or refund on %2$s."
+msgid_plural "Sync status cleared for %1$d orders and refunds on %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Not every order could be cleared; clear the sync status again."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Removes from every order the record that it was sent to KB Data, so all orders can be sent again. Use this only when the bookkeeping in Minox is set up again from scratch."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Clear sync status…"
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Clear the sync status of all orders?"
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Every order and refund forgets that it was sent to KB Data, including waiting and failed deliveries. The shop then treats every order as never sent."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Remove the invoices from KB Data and Minox first."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Otherwise KB Data recognises the orders and books nothing again."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Nothing is removed in KB Data or Minox by this button."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Recent orders (up to 90 days, since the connection was set up) are sent again automatically afterwards. For older orders, start a historical import in the KB Data portal."
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Confirmed cash payments are kept."
+msgstr ""
+
+#. translators: %s: the word to type
+#: src/Setup/SyncResetCard.php
+#, php-format
+msgid "Type %s to confirm"
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Cancel"
+msgstr ""
+
+#: src/Setup/SyncResetCard.php
+msgid "Clear sync status"
+msgstr ""

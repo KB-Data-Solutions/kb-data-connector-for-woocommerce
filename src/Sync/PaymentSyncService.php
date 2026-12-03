@@ -16,10 +16,10 @@ use WC_Order;
 
 final class PaymentSyncService
 {
-    private const string HOOK = 'minox_wc_sync_confirmed_payment';
+    public const string HOOK = 'minox_wc_sync_confirmed_payment';
     private const string GROUP = 'minox-commerce';
-    private const string META_PAYMENT_ID = '_minox_payment_id';
-    private const string META_SNAPSHOT = '_minox_payment_snapshot';
+    public const string META_PAYMENT_ID = '_minox_payment_id';
+    public const string META_SNAPSHOT = '_minox_payment_snapshot';
     private const string META_CASH_CONFIRMED = '_minox_cash_confirmed_at';
 
     public static function register(): void

@@ -12,6 +12,7 @@ use MinoxWooCommerce\Sync\OrderSyncService;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
 use MinoxWooCommerce\Sync\PaymentSyncService;
 use MinoxWooCommerce\Sync\RefundVatCorrection;
+use MinoxWooCommerce\Sync\SyncStatusReset;
 use MinoxWooCommerce\Update\AutoUpdatePreference;
 use MinoxWooCommerce\Update\GitHubUpdater;
 
@@ -35,6 +36,7 @@ final class Plugin
         PaymentSyncService::register();
         ImportJobService::register();
         RefundVatCorrection::register();
+        SyncStatusReset::register();
         GitHubUpdater::register();
         AutoUpdatePreference::register();
 

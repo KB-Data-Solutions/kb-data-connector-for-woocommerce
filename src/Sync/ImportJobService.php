@@ -70,11 +70,19 @@ final class ImportJobService
 
     public static function handlePoll(): void
     {
+        if (SyncStatusReset::isRunning()) {
+            return;
+        }
+
         (new self(Integration::instance()))->poll();
     }
 
     public static function handleBatch(string $jobId, int $attempt = 0): void
     {
+        if (SyncStatusReset::isRunning()) {
+            return;
+        }
+
         (new self(Integration::instance()))->runBatch($jobId, $attempt);
     }
 
