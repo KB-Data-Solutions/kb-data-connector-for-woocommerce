@@ -45,6 +45,9 @@ final class OrderSyncQueueTest extends TestCase
 
     private OrderSyncService&MockInterface $orders;
 
+    /** @var list<array{hook: string, args: array<int, mixed>}> */
+    private array $running = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -58,9 +61,13 @@ final class OrderSyncQueueTest extends TestCase
             return true;
         });
         Functions\when('as_has_scheduled_action')->alias(fn (string $hook, array $args = []): bool => array_filter(
-            $this->scheduled,
+            [...$this->scheduled, ...$this->running],
             static fn (array $action): bool => $action['hook'] === $hook && $action['args'] === $args,
         ) !== []);
+        Functions\when('as_get_scheduled_actions')->alias(fn (array $query): array => array_keys(array_filter(
+            $this->scheduled,
+            static fn (array $action): bool => $action['hook'] === $query['hook'] && $action['args'] === $query['args'],
+        )));
         Functions\when('as_schedule_single_action')->alias(function (int $timestamp, string $hook, array $args = [], string $group = '', bool $unique = false): int {
             if ($unique && array_filter($this->scheduled, static fn (array $action): bool => $action['hook'] === $hook && $action['args'] === $args) !== []) {
                 return 0;
@@ -114,6 +121,18 @@ final class OrderSyncQueueTest extends TestCase
         self::assertSame(OrderSyncQueue::STATUS_RETRYING, $order->meta[OrderSyncQueue::META_STATUS]);
         self::assertSame('2', $order->meta[OrderSyncQueue::META_ATTEMPTS]);
         self::assertSame(OrderSyncQueue::BACKOFF[1], $this->scheduled[0]['delay']);
+    }
+
+    public function test_a_retry_is_scheduled_while_the_failing_action_is_still_running(): void
+    {
+        $order = $this->stored(new FakeOrder(10));
+        $order->meta[OrderSyncQueue::META_STATUS] = OrderSyncQueue::STATUS_PENDING;
+        $this->running = [['hook' => OrderSyncQueue::ORDER_HOOK, 'args' => [10]]];
+        $this->orders->allows('syncOrder')->andReturn(SyncOutcome::failed('busy', 60));
+
+        $this->queue()->processOrder(10);
+
+        self::assertSame([['hook' => OrderSyncQueue::ORDER_HOOK, 'args' => [10], 'delay' => 60]], $this->scheduled);
     }
 
     public function test_retries_never_give_up_and_cap_at_the_longest_delay(): void

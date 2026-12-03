@@ -8,6 +8,7 @@ parameters:
     scanFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - .phpstan-stubs/wcpdf.php
+        - .phpstan-stubs/action-scheduler.php
         - kb-data-connector-for-woocommerce.php
     parallel:
         maximumNumberOfProcesses: 1

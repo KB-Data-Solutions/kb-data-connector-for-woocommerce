@@ -540,10 +540,6 @@ msgstr ""
 msgid "Minox Connector: full cash receipt confirmed manually. The payment processing configured in the portal remains leading."
 msgstr ""
 
-#: src/Sync/PaymentSyncService.php:81
-msgid "Minox Connector: the payment confirmation could not be sent yet. Check the connector; the invoice was not booked again."
-msgstr ""
-
 #: src/Sync/PaymentSyncService.php:144
 msgid "Minox Connector: payment confirmation sent separately. Processing can be followed in the portal."
 msgstr ""
@@ -967,4 +963,14 @@ msgstr ""
 
 #: src/Setup/SyncResetCard.php
 msgid "Clear sync status"
+msgstr ""
+
+#. translators: %s: why KB Data refused the payment
+#: src/Sync/PaymentSyncService.php
+#, php-format
+msgid "Minox Connector: KB Data did not accept the payment confirmation: %s The invoice was not booked again."
+msgstr ""
+
+#: src/Sync/PaymentSyncService.php
+msgid "Minox Connector: the payment confirmation could not be sent yet. The connector keeps trying; the invoice was not booked again."
 msgstr ""

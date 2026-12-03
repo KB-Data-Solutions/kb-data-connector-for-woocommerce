@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MinoxWooCommerce;
 
 use KBDataSolutions\Sdk\Client;
+use MinoxWooCommerce\Api\ClientFactory;
 use MinoxWooCommerce\Security\CredentialCipher;
 use MinoxWooCommerce\Setup\WizardPage;
 use MinoxWooCommerce\Sync\IntegrationSettings;
@@ -194,11 +195,11 @@ final class Integration extends WC_Integration implements IntegrationSettings
             return null;
         }
 
-        return Client::create(
-            clientId: (string) $this->get_option('client_id'),
-            clientSecret: (string) $this->get_option('client_secret'),
-            baseUri: $baseUri,
-            platform: self::PLATFORM,
+        return ClientFactory::make(
+            $baseUri,
+            (string) $this->get_option('client_id'),
+            (string) $this->get_option('client_secret'),
+            self::PLATFORM,
         );
     }
 

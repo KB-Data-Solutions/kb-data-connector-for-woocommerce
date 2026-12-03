@@ -6,6 +6,11 @@ namespace MinoxWooCommerce\Sync;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use InvalidArgumentException;
+use KBDataSolutions\Sdk\Exception\ConflictException;
+use KBDataSolutions\Sdk\Exception\MappingException;
+use KBDataSolutions\Sdk\Exception\RateLimitException;
+use KBDataSolutions\Sdk\Exception\ValidationException;
 use KBDataSolutions\Sdk\Invoice\DecimalAmount;
 use KBDataSolutions\Sdk\Payment\Request\CreatePaymentRequest;
 use MinoxWooCommerce\Integration;
@@ -18,6 +23,8 @@ final class PaymentSyncService
 {
     public const string HOOK = 'minox_wc_sync_confirmed_payment';
     private const string GROUP = 'minox-commerce';
+    private const int ATTEMPTS_BEFORE_NOTE = 5;
+    private const array BACKOFF = [60, 300, 1800, 7200, 21600, 86400];
     public const string META_PAYMENT_ID = '_minox_payment_id';
     public const string META_SNAPSHOT = '_minox_payment_snapshot';
     private const string META_CASH_CONFIRMED = '_minox_cash_confirmed_at';
@@ -77,12 +84,44 @@ final class PaymentSyncService
             (new self())->sync($order, $integration);
         } catch (Throwable $exception) {
             ConnectorLog::warning('Payment confirmation not sent', $exception, ['order_id' => $orderId, 'attempt' => $attempt]);
-            if ($attempt < 5 && function_exists('as_schedule_single_action')) {
-                as_schedule_single_action(time() + min(3600, 60 * (2 ** $attempt)), self::HOOK, [$orderId, $attempt + 1], self::GROUP);
-            } else {
-                $order->add_order_note(__('Minox Connector: the payment confirmation could not be sent yet. Check the connector; the invoice was not booked again.', 'kb-data-connector-for-woocommerce'));
-            }
+            self::handleFailure($order, $exception, $attempt);
         }
+    }
+
+    public static function handleFailure(WC_Order $order, Throwable $exception, int $attempt): void
+    {
+        if (self::isRefused($exception)) {
+            $order->add_order_note(sprintf(
+                /* translators: %s: why KB Data refused the payment */
+                __('Minox Connector: KB Data did not accept the payment confirmation: %s The invoice was not booked again.', 'kb-data-connector-for-woocommerce'),
+                $exception->getMessage(),
+            ));
+
+            return;
+        }
+
+        if ($attempt === self::ATTEMPTS_BEFORE_NOTE) {
+            $order->add_order_note(__('Minox Connector: the payment confirmation could not be sent yet. The connector keeps trying; the invoice was not booked again.', 'kb-data-connector-for-woocommerce'));
+        }
+
+        if (!function_exists('as_schedule_single_action')) {
+            return;
+        }
+
+        $wait = $exception instanceof RateLimitException ? $exception->retryAfterSeconds() : null;
+        $delay = $wait ?? self::BACKOFF[min($attempt, count(self::BACKOFF) - 1)];
+        as_schedule_single_action(time() + max(1, $delay), self::HOOK, [$order->get_id(), $attempt + 1], self::GROUP);
+    }
+
+    private static function isRefused(Throwable $exception): bool
+    {
+        if ($exception instanceof ConflictException) {
+            return !str_ends_with((string) $exception->errorCode(), '_IN_PROGRESS');
+        }
+
+        return $exception instanceof ValidationException
+            || $exception instanceof MappingException
+            || $exception instanceof InvalidArgumentException;
     }
 
     public function sync(WC_Order $order, IntegrationSettings $integration): void
