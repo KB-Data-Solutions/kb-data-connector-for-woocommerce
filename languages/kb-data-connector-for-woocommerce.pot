@@ -974,3 +974,31 @@ msgstr ""
 #: src/Sync/PaymentSyncService.php
 msgid "Minox Connector: the payment confirmation could not be sent yet. The connector keeps trying; the invoice was not booked again."
 msgstr ""
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Missing payments"
+msgstr ""
+
+#. translators: 1: orders checked, 2: payments planned
+#: src/Setup/PaymentRecoveryCard.php
+#, php-format
+msgid "Checking orders: %1$d checked, %2$d payments planned so far."
+msgstr ""
+
+#. translators: 1: orders checked, 2: payments planned, 3: date and time
+#: src/Setup/PaymentRecoveryCard.php
+#, php-format
+msgid "%1$d orders checked, %2$d payments planned on %3$s. They are sent in the background, about one per second."
+msgstr ""
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Not every order could be checked; start again."
+msgstr ""
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Sends the payment confirmation of paid orders whose invoice was sent but whose payment never was. No order or invoice is sent again, and a payment KB Data already has is not booked twice."
+msgstr ""
+
+#: src/Setup/PaymentRecoveryCard.php
+msgid "Send missing payments"
+msgstr ""

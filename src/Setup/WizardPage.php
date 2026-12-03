@@ -11,6 +11,7 @@ use MinoxWooCommerce\Integration;
 use MinoxWooCommerce\Sync\ConnectionHealth;
 use MinoxWooCommerce\Sync\ImportJobService;
 use MinoxWooCommerce\Sync\InvoicePdfResolver;
+use MinoxWooCommerce\Sync\MissingPaymentRecovery;
 use MinoxWooCommerce\Sync\OrderSyncQueue;
 use MinoxWooCommerce\Sync\PaymentMethodSyncService;
 use MinoxWooCommerce\Sync\SyncStatusReset;
@@ -42,6 +43,7 @@ final class WizardPage
         add_action('admin_post_minox_wc_settings_save', [self::class, 'handleSettingsSave']);
         add_action('admin_post_minox_wc_sync_payment_methods', [self::class, 'handlePaymentMethodSync']);
         add_action('admin_post_'.SyncResetCard::ACTION, [self::class, 'handleSyncReset']);
+        add_action('admin_post_'.PaymentRecoveryCard::ACTION, [self::class, 'handlePaymentRecovery']);
     }
 
     public static function addMenuItem(): void
@@ -207,6 +209,22 @@ final class WizardPage
         exit;
     }
 
+    public static function handlePaymentRecovery(): void
+    {
+        check_admin_referer(PaymentRecoveryCard::NONCE_ACTION);
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(esc_html__('Access denied.', 'kb-data-connector-for-woocommerce'));
+        }
+
+        if (Integration::instance()->isConfigured()) {
+            MissingPaymentRecovery::start();
+        }
+
+        wp_safe_redirect(self::settingsUrl().'#minox-wc-payment-recovery');
+        exit;
+    }
+
     public static function render(): void
     {
         if (!current_user_can('manage_woocommerce')) {
@@ -321,6 +339,7 @@ final class WizardPage
         self::renderSyncHealth($queue, $counts['waiting'] + $counts['failed'] > 0, $authError);
         self::renderPaymentMethodSync();
         self::renderImportStatus();
+        echo PaymentRecoveryCard::render(MissingPaymentRecovery::progress(), MissingPaymentRecovery::lastResult(), SyncStatusReset::isRunning());
         echo SyncResetCard::render(SyncStatusReset::progress(), SyncStatusReset::lastResult(), isset($_GET['sync_reset']) ? sanitize_key((string) $_GET['sync_reset']) : '');
         echo '</aside></div>';
     }
